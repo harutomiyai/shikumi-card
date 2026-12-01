@@ -238,3 +238,66 @@ window.APPS = [
 
 window.KIND_LABEL = { screen: '画面', data: 'データ', proc: '処理' };
 window.KIND_ORDER = { screen: '画面', data: 'データ', proc: '処理' };
+
+// お店の台本。init＝その場面の最初の状態、play＝動き。
+// 動き：go(歩く) press(押す) screen(券売機の画面) bub(ふきだし) send(やり取り) stock(残り) ledger(帳簿) rm(帳簿の最後を消す) flash(光る) banner(帯) cap(説明) wait
+var KS = ['購入画面', '人数 2人', '[ 買う ]'];
+window.SCENES = {
+  ticket: {
+    sign: 'ライブのチケット売り場', item: 'ticket', plate: ['残り ', '枚'], stock0: 12, ledgerTitle: '注文帳',
+    steps: [
+      { init: { A: 'door', screen: ['購入画面', '', ''], stock: 12, ledger: [], hl: ['kiosk'], cap: '券売機の画面。お客さんが見て、押すところ。→ 画面カード' },
+        play: [{ go: 'A', to: 'kiosk' }, { screen: ['購入画面', '人数 ▼ 2人', '[ 買う ]'] }, { press: 1 }, { bub: 'custA', t: '2人で買う！' }, { cap: '購入画面で、お客さんが人数を選んで「買う」を押す。' }] },
+      { init: { A: 'kiosk', screen: KS, stock: 12, ledger: [], hl: ['shelf'], cap: '倉庫と帳簿。値段や残りの枚数をしまっておく場所。→ データカード' },
+        play: [{ bub: 'clerk', t: '値段と残りは？' }, { send: ['clerk', 'shelf'], t: '調べて！' }, { flash: 'shelf', c: 'green' }, { send: ['shelf', 'clerk'], t: '¥3000 / 残り12枚' }, { bub: 'clerk', t: '値段は ¥3000、残りは 12枚' }, { cap: '値段と残り枚数は、画面に書かず、データから引いてくる。' }] },
+      { init: { A: 'counter', screen: KS, stock: 12, ledger: [], hl: ['clerk'], cap: '裏で働く店員さん。計算や確認をする。→ 処理カード' },
+        play: [{ bub: 'clerk', t: '2人 × ¥3000 = ¥6000' }, { screen: ['合計', '¥6000', ''] }, { cap: '店員さんが「人数 × 値段」を計算して、合計を出す。' }] },
+      { init: { A: 'counter', screen: ['合計', '¥6000', ''], stock: 12, ledger: [], hl: ['clerk'], cap: '保存する前に、確かめておくこと。→ 処理カード' },
+        play: [{ send: ['clerk', 'shelf'], t: '残りは？' }, { send: ['shelf', 'clerk'], t: '12枚' }, { flash: 'shelf', c: 'green' }, { bub: 'clerk', t: '12枚 ≧ 2人。買える' }, { cap: '保存する前に、残りが足りているかを確かめる。' }] },
+      { init: { A: 'counter', screen: ['合計', '¥6000', ''], stock: 12, ledger: [], hl: ['clerk', 'shelf'], cap: '買えたら、帳簿に書いて、残りを減らす。→ 処理カード' },
+        play: [{ ledger: ['注文 2枚 ¥6000'] }, { stock: 10 }, { bub: 'clerk', t: '保存した！' }, { screen: ['ありがとう！', '購入完了', ''] }, { go: 'A', to: 'out' }, { cap: '注文を書いて、残りを減らす。この2つはセットで動く。' }] }
+    ],
+    bad: { init: { A: 'kiosk', B: 'kiosk2', screen: ['購入画面', '残り 1枚', '[ 買う ]'], stock: 1, ledger: [], hl: [], cap: '事件：残り1枚のときに、2人が同時に「買う」を押した。' },
+      play: [{ press: 1 }, { bub: 'custA', t: '買う！' }, { bub: 'custB', t: '買う！' }, { go: 'A', to: 'counter', B: 'counter2' }, { send: ['clerk', 'shelf'], t: '残りは？' }, { send: ['shelf', 'clerk'], t: '1枚' }, { bub: 'clerk', t: 'どちらも買える（残り1）' }, { ledger: ['注文 Aさん 1枚'] }, { ledger: ['注文 Aさん 1枚', '注文 Bさん 1枚'] }, { stock: 0 }, { flash: 'shelf', c: 'red' }, { banner: '2枚売れたのに、残りは1枚だった。数字が合わない！', c: 'red' }, { cap: 'このままだと、同じ1枚が2人に売れてしまう。' }] },
+    good: { init: { A: 'kiosk', B: 'kiosk2', screen: ['購入画面', '残り 1枚', '[ 買う ]'], stock: 1, ledger: [], hl: [], cap: '同じ事件を、巻き戻しカードありでもう一度。' },
+      play: [{ press: 1 }, { go: 'A', to: 'counter', B: 'counter2' }, { ledger: ['注文 Aさん 1枚'] }, { stock: 0 }, { bub: 'clerk', t: 'Aさん：保存できた' }, { ledger: ['注文 Aさん 1枚', '注文 Bさん 1枚'] }, { bub: 'clerk', t: 'Bさん：残りを減らせない…' }, { flash: 'shelf', c: 'red' }, { banner: '巻き戻し！Bさんの注文を取り消す', c: 'red' }, { rm: 1 }, { bub: 'custB', t: '売り切れでした…' }, { go: 'B', to: 'out' }, { banner: '注文帳と残り枚数が、合ったまま。', c: 'green' }, { cap: '巻き戻しカードがあると、片方が失敗したとき、両方を取り消せる。' }] }
+  },
+  cart: {
+    sign: 'ネットショップ', item: 'box', plate: ['在庫 ', '個'], stock0: 5, ledgerTitle: '注文帳',
+    steps: [
+      { init: { A: 'door', screen: ['カゴの画面', '', ''], stock: 5, ledger: [], hl: ['kiosk'], cap: 'お客さんが見て、押す画面。→ 画面カード' },
+        play: [{ go: 'A', to: 'kiosk' }, { screen: ['カゴ', 'せっけん ×2', '[ 買う ]'] }, { press: 1 }, { bub: 'custA', t: 'せっけんを2個！' }, { cap: 'カゴの画面で、中身を見て「買う」を押す。' }] },
+      { init: { A: 'kiosk', screen: ['カゴ', 'せっけん ×2', '[ 買う ]'], stock: 5, ledger: [], hl: ['shelf'], cap: '商品と在庫をしまっておく場所。カゴの中身は、買う人ごとに覚えておく。→ データカード' },
+        play: [{ bub: 'custA', t: 'カゴの中身を覚えてね' }, { send: ['clerk', 'shelf'], t: '値段と在庫は？' }, { flash: 'shelf', c: 'green' }, { send: ['shelf', 'clerk'], t: '¥1200 / 在庫5個' }, { bub: 'clerk', t: '¥1200、在庫は5個' }, { cap: 'カゴの中身は「買う人ごとの一時的な記憶（セッション）」。値段と在庫はデータから引く。' }] },
+      { init: { A: 'counter', screen: ['カゴ', 'せっけん ×2', '[ 買う ]'], stock: 5, ledger: [], hl: ['clerk'], cap: '裏で働く店員さん。計算や確認をする。→ 処理カード' },
+        play: [{ bub: 'clerk', t: 'IDから ¥1200 を引いて…' }, { bub: 'clerk', t: '2個 × ¥1200 = ¥2400' }, { screen: ['合計', '¥2400', ''] }, { cap: '商品IDから値段を引いて、個数をかけて、合計を出す。' }] },
+      { init: { A: 'counter', screen: ['合計', '¥2400', ''], stock: 5, ledger: [], hl: ['clerk'], cap: '保存する前に、確かめておくこと。→ 処理カード' },
+        play: [{ send: ['clerk', 'shelf'], t: '在庫は？' }, { send: ['shelf', 'clerk'], t: '5個' }, { flash: 'shelf', c: 'green' }, { bub: 'clerk', t: '5個 ≧ 2個。買える' }, { cap: 'カゴに入れたときと買うときで在庫は変わるので、買う前にもう一度確かめる。' }] },
+      { init: { A: 'counter', screen: ['合計', '¥2400', ''], stock: 5, ledger: [], hl: ['clerk', 'shelf'], cap: '買えたら、帳簿に書いて、在庫を減らす。→ 処理カード' },
+        play: [{ ledger: ['注文 せっけん×2 ¥2400'] }, { stock: 3 }, { bub: 'clerk', t: '保存した！' }, { screen: ['ありがとう！', '購入完了', ''] }, { go: 'A', to: 'out' }, { cap: '注文を書いて、在庫を減らす。この2つはセットで動く。' }] }
+    ],
+    bad: { init: { A: 'kiosk', B: 'kiosk2', screen: ['カゴ', 'せっけん ×1', '[ 買う ]'], stock: 1, ledger: [], hl: [], cap: '事件：在庫が1個のとき、2人が同時に「買う」を押した。' },
+      play: [{ press: 1 }, { bub: 'custA', t: '買う！' }, { bub: 'custB', t: '買う！' }, { go: 'A', to: 'counter', B: 'counter2' }, { send: ['clerk', 'shelf'], t: '在庫は？' }, { send: ['shelf', 'clerk'], t: '1個' }, { bub: 'clerk', t: 'どちらも買える（在庫1）' }, { ledger: ['注文 Aさん 1個'] }, { ledger: ['注文 Aさん 1個', '注文 Bさん 1個'] }, { stock: 0 }, { flash: 'shelf', c: 'red' }, { banner: '2個売れたのに、在庫は1個だった。数字が合わない！', c: 'red' }, { cap: 'このままだと、ない商品が売れてしまう。' }] },
+    good: { init: { A: 'kiosk', B: 'kiosk2', screen: ['カゴ', 'せっけん ×1', '[ 買う ]'], stock: 1, ledger: [], hl: [], cap: '同じ事件を、巻き戻しカードありでもう一度。' },
+      play: [{ press: 1 }, { go: 'A', to: 'counter', B: 'counter2' }, { ledger: ['注文 Aさん 1個'] }, { stock: 0 }, { bub: 'clerk', t: 'Aさん：保存できた' }, { ledger: ['注文 Aさん 1個', '注文 Bさん 1個'] }, { bub: 'clerk', t: 'Bさん：在庫を減らせない…' }, { flash: 'shelf', c: 'red' }, { banner: '巻き戻し！Bさんの注文を取り消す', c: 'red' }, { rm: 1 }, { bub: 'custB', t: '在庫切れでした…' }, { go: 'B', to: 'out' }, { banner: '注文帳と在庫が、合ったまま。', c: 'green' }, { cap: '巻き戻しカードがあると、片方が失敗したとき、両方を取り消せる。' }] }
+  },
+  booking: {
+    sign: '美容室', item: 'slot', plate: ['空き ', '枠'], stock0: 3, ledgerTitle: '予約帳',
+    steps: [
+      { init: { A: 'door', screen: ['予約画面', '', ''], stock: 3, ledger: [], hl: ['kiosk'], cap: 'お客さんが見て、押す画面。→ 画面カード' },
+        play: [{ go: 'A', to: 'kiosk' }, { screen: ['予約画面', '土 10:00', '[ 予約する ]'] }, { press: 1 }, { bub: 'custA', t: '土曜10時で！' }, { cap: '予約画面で、日付と時間を選んで「予約する」を押す。' }] },
+      { init: { A: 'kiosk', screen: ['予約画面', '土 10:00', '[ 予約する ]'], stock: 3, ledger: [], hl: ['shelf'], cap: '予約表。時間の枠と、誰が取ったかをしまっておく場所。→ データカード' },
+        play: [{ bub: 'clerk', t: '空いている時間は？' }, { send: ['clerk', 'shelf'], t: '調べて！' }, { flash: 'shelf', c: 'green' }, { send: ['shelf', 'clerk'], t: '空き3枠 / 予約0件' }, { bub: 'clerk', t: '土曜は 3枠 空いている' }, { cap: '時間の枠と予約の一覧は、データとして持っておく。' }] },
+      { init: { A: 'counter', screen: ['予約画面', '土 10:00', '[ 予約する ]'], stock: 3, ledger: [], hl: ['clerk'], cap: '裏で働く店員さん。調べたり、確かめたりする。→ 処理カード' },
+        play: [{ send: ['clerk', 'shelf'], t: '土10:00は？' }, { send: ['shelf', 'clerk'], t: '予約なし' }, { flash: 'shelf', c: 'green' }, { bub: 'clerk', t: '空いている！' }, { cap: '予約の一覧に同じ枠があるかを調べて、空きかどうかを決める。' }] },
+      { init: { A: 'counter', screen: ['予約画面', '土 10:00', '[ 予約する ]'], stock: 3, ledger: [], hl: ['clerk'], cap: '空いていたら、お客さんと枠を結びつける。→ 処理カード' },
+        play: [{ bub: 'clerk', t: 'Aさん ⇔ 土10:00' }, { screen: ['予約内容', 'Aさん 土 10:00', ''] }, { cap: '「誰が」「どの枠を」取るのかを、1つの予約にまとめる。' }] },
+      { init: { A: 'counter', screen: ['予約内容', 'Aさん 土 10:00', ''], stock: 3, ledger: [], hl: ['clerk', 'shelf'], cap: '決まったら、予約帳に書いて、枠を「埋まり」にする。→ 処理カード' },
+        play: [{ ledger: ['予約 Aさん 土10:00'] }, { stock: 2 }, { bub: 'clerk', t: '保存した！' }, { screen: ['ありがとう！', '予約完了', ''] }, { go: 'A', to: 'out' }, { cap: '予約を書いて、枠を埋まりにする。この2つはセットで動く。' }] }
+    ],
+    bad: { init: { A: 'kiosk', B: 'kiosk2', screen: ['予約画面', '土 10:00', '[ 予約する ]'], stock: 1, ledger: [], hl: [], cap: '事件：土曜10時の最後の1枠を、2人が同時に予約した。' },
+      play: [{ press: 1 }, { bub: 'custA', t: '予約する！' }, { bub: 'custB', t: '予約する！' }, { go: 'A', to: 'counter', B: 'counter2' }, { send: ['clerk', 'shelf'], t: '空いてる？' }, { send: ['shelf', 'clerk'], t: '空き1枠' }, { bub: 'clerk', t: 'どちらも取れる（空き1）' }, { ledger: ['予約 Aさん 土10:00'] }, { ledger: ['予約 Aさん 土10:00', '予約 Bさん 土10:00'] }, { stock: 0 }, { flash: 'shelf', c: 'red' }, { banner: '同じ枠に予約が2つ！二重予約になった。', c: 'red' }, { cap: 'このままだと、同じ時間に2人が来てしまう。' }] },
+    good: { init: { A: 'kiosk', B: 'kiosk2', screen: ['予約画面', '土 10:00', '[ 予約する ]'], stock: 1, ledger: [], hl: [], cap: '同じ事件を、巻き戻しカードありでもう一度。' },
+      play: [{ press: 1 }, { go: 'A', to: 'counter', B: 'counter2' }, { ledger: ['予約 Aさん 土10:00'] }, { stock: 0 }, { bub: 'clerk', t: 'Aさん：保存できた' }, { ledger: ['予約 Aさん 土10:00', '予約 Bさん 土10:00'] }, { bub: 'clerk', t: 'Bさん：枠を埋められない…' }, { flash: 'shelf', c: 'red' }, { banner: '巻き戻し！Bさんの予約を取り消す', c: 'red' }, { rm: 1 }, { bub: 'custB', t: '埋まっていました…' }, { go: 'B', to: 'out' }, { banner: '予約帳と空き枠が、合ったまま。', c: 'green' }, { cap: '巻き戻しカードがあると、片方が失敗したとき、両方を取り消せる。' }] }
+  }
+};

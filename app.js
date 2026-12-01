@@ -61,6 +61,8 @@
       failOrder: mix(app.incident.fail), failSel: null, failDone: false, failTries: 0, failFirst: null,
       note: ''
     };
+    S.scene = new window.Scene(app);
+    S.scene.prepare('step', 0);
     go(true);
   }
   function go(focus) {
@@ -92,7 +94,7 @@
   function tableHtml() {
     var wrapping = S.view === 'wrap' && !S.wrapDone;
     var showTx = S.wrapDone || S.view === 'fail' || S.view === 'memo';
-    var h = '<section class="table px" aria-label="場"><div class="slots">';
+    var h = '<section class="table px" aria-label="場"><p class="tlab">並べたカード</p><div class="slots">';
     steps().forEach(function (st, i) {
       var chips = '';
       S.lane.forEach(function (c, k) {
@@ -140,11 +142,12 @@
     return h;
   }
 
+  function stageOpen() { return '<div class="stage"><div class="left"><div id="storeSlot"></div>' + tableHtml() + '</div><div class="right">'; }
+
   function renderStep() {
     var st = steps()[S.i], cards = S.order[S.i];
     var need = st.cards.filter(function (c) { return c.ok; }).length;
-    var h = '<div class="view"><h2 class="question px" tabindex="-1" data-focus>' + esc(st.q) + '</h2>' + tableHtml() +
-      '<div class="hand">';
+    var h = '<div class="view"><h2 class="question px" tabindex="-1" data-focus>' + esc(st.q) + '</h2>' + stageOpen() + '<div class="hand">';
     cards.forEach(function (c, idx) { h += cardHtml(c, idx, st.kind, S.sel.indexOf(idx) >= 0, S.done, S.bad.indexOf(idx) >= 0, true); });
     h += '</div>';
     if (!S.done) {
@@ -155,28 +158,27 @@
     }
     if (S.fb) h += S.fb;
     if (S.done) h += '<div class="actions"><button class="btn px" type="button" data-act="next">' + (S.i === steps().length - 1 ? '事件が起きた' : '次の質問へ') + '</button></div>';
-    return h + '</div>';
+    return h + '</div></div></div>';
   }
 
   function renderWrap() {
     var x = S.app.incident;
-    var h = '<div class="view"><div class="inc-row">' + incidentCard() + '</div>' +
-      '<h2 class="question px" tabindex="-1" data-focus>' + esc(x.wrapQ) + '</h2>' + tableHtml();
+    var h = '<div class="view"><h2 class="question px" tabindex="-1" data-focus>' + esc(x.wrapQ) + '</h2>' + stageOpen() +
+      '<div class="inc-row">' + incidentCard() + '</div>';
     if (!S.wrapDone) {
-      h += '<p class="tip">場のカードを押して選ぶ。</p><div class="actions"><button class="btn px red" type="button" data-act="wrapdecide" id="decide"' + (S.wrapSel.length ? '' : ' disabled') + '>巻き戻しカードで囲む</button>' +
+      h += '<p class="tip">左の「並べたカード」を押して選ぶ。</p><div class="actions"><button class="btn px red" type="button" data-act="wrapdecide" id="decide"' + (S.wrapSel.length ? '' : ' disabled') + '>巻き戻しカードで囲む</button>' +
         '<span class="count" id="count">いま ' + S.wrapSel.length + '枚</span>' +
         '<button class="link" type="button" data-act="hint">ヒント</button></div>';
       if (S.showHint) h += '<p class="hintline">ヒント：' + esc(x.wrapHint) + '</p>';
     }
     if (S.fb) h += S.fb;
     if (S.wrapDone) h += '<div class="actions"><button class="btn px" type="button" data-act="tofail">次へ</button></div>';
-    return h + '</div>';
+    return h + '</div></div></div>';
   }
 
   function renderFail() {
     var x = S.app.incident;
-    var h = '<div class="view"><div class="inc-row">' + incidentCard() + '</div>' +
-      '<h2 class="question px" tabindex="-1" data-focus>' + esc(x.failQ) + '</h2>' + tableHtml() + '<div class="hand wide">';
+    var h = '<div class="view"><h2 class="question px" tabindex="-1" data-focus>' + esc(x.failQ) + '</h2>' + stageOpen() + '<div class="hand wide">';
     S.failOrder.forEach(function (o, idx) {
       var on = S.failSel === idx, right = S.failDone && o.ok, dim = S.failDone && !o.ok;
       h += '<button class="card px k-neutral' + (right ? ' right' : '') + (dim ? ' dim' : '') + '" type="button" data-act="failopt" data-idx="' + idx + '" aria-pressed="' + on + '"' + (S.failDone ? ' disabled' : '') + '>' +
@@ -186,7 +188,7 @@
     if (!S.failDone) h += '<div class="actions"><button class="btn px" type="button" data-act="faildecide" id="decide"' + (S.failSel === null ? ' disabled' : '') + '>これに決める</button></div>';
     if (S.fb) h += S.fb;
     if (S.failDone) h += '<div class="actions"><button class="btn px" type="button" data-act="tomemo">設計メモを書く</button></div>';
-    return h + '</div>';
+    return h + '</div></div></div>';
   }
 
   /* ---------- 設計メモ ---------- */
@@ -238,7 +240,10 @@
     root.innerHTML = h;
     if (!anim) root.querySelectorAll('.view').forEach(function (v) { v.style.animation = 'none'; });
     if (S) S.justAdded = [];
+    var slot = document.getElementById('storeSlot');
+    if (slot && S) slot.appendChild(S.scene.el);
     drawPhase();
+    if (S && S.afterRender) { var f = S.afterRender; S.afterRender = null; f(); }
   }
 
   /* ---------- 判定 ---------- */
@@ -254,6 +259,7 @@
       rights.forEach(function (c) { S.lane.push({ s: S.i, kind: st.kind, t: c.t, m: c.m, tx: !!c.tx }); });
       S.justAdded = rights.map(function (_, k) { return base + k; });
       S.fb = fbHtml(true, '合っています', rights.map(function (c) { return '<b>' + esc(c.t) + '</b>　' + esc(c.why); }));
+      S.afterRender = function () { S.scene.play('step', S.i); };
     } else {
       S.tries++;
       S.bad = S.sel.filter(function (idx) { return !cards[idx].ok; });
@@ -280,6 +286,7 @@
     if (!wrongs.length && !miss) {
       S.wrapDone = true; S.wrapFirst = S.wrapTries === 0;
       S.fb = fbHtml(true, '合っています', ['保存して数字を変える処理だけを囲みました。どちらかが失敗したら、両方を取り消せます。']);
+      S.afterRender = function () { S.scene.play('good'); };
     } else {
       S.wrapTries++;
       var items = wrongs.map(function (c) { return '<b>' + esc(c.t) + '</b>　' + esc(TX_NO[c.kind]); });
@@ -350,13 +357,18 @@
       case 'faildecide': decideFail(); break;
       case 'next':
         S.fb = null; S.sel = []; S.bad = []; S.done = false; S.tries = 0; S.showHint = false;
-        if (S.i < steps().length - 1) S.i++; else S.view = 'wrap';
+        if (S.i < steps().length - 1) { S.i++; S.scene.prepare('step', S.i); } else { S.view = 'wrap'; S.afterRender = function () { S.scene.play('bad'); }; }
         go(true); break;
       case 'tofail': S.fb = null; S.showHint = false; S.view = 'fail'; go(true); break;
       case 'tomemo': S.fb = null; S.view = 'memo'; go(true); break;
+      case 'replay':
+        if (S.view === 'step') S.scene.play('step', S.i);
+        else if (S.view === 'wrap') S.scene.play(S.wrapDone ? 'good' : 'bad');
+        else if (S.view === 'fail') S.scene.play('good');
+        break;
       case 'copy': copy(promptText(), t); break;
       case 'again': start(S.app.id); break;
-      case 'home': S = null; go(true); break;
+      case 'home': S.scene.cancel(); S = null; go(true); break;
     }
   });
 
@@ -380,10 +392,12 @@
 
   resetBtn.addEventListener('click', function () {
     if (S && S.view !== 'memo' && !window.confirm('最初の画面に戻りますか？いまの進み具合は消えます。')) return;
+    if (S) S.scene.cancel();
     S = null; go(true);
   });
   document.getElementById('logo').addEventListener('click', function () {
     if (S && S.view !== 'memo' && !window.confirm('最初の画面に戻りますか？いまの進み具合は消えます。')) return;
+    if (S) S.scene.cancel();
     S = null; go(true);
   });
 
