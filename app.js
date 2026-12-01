@@ -162,10 +162,10 @@
         } else chips += '<div class="' + cls + '">' + esc(c.t) + '</div>';
       });
       var cur = S.view === 'step' && S.i === i && !S.done;
-      h += '<div class="slot k-' + st.kind + (chips ? ' filled' : '') + (cur ? ' cur' : '') + '"><span class="lab">' + (i + 1) + '　' + KIND[st.kind] + '</span>' + chips + (!chips && cur ? '<span class="ph">← いま ここを決める</span>' : '') + '</div>';
+      h += '<div class="slot k-' + st.kind + (chips ? ' filled' : '') + (cur ? ' cur' : '') + '"><span class="lab">' + KIND[st.kind] + '</span>' + chips + (!chips && cur ? '<span class="ph">← いま ここを決める</span>' : '') + '</div>';
     });
     h += '</div>';
-    if (showTx) h += '<p class="legend"><i></i>赤い枠は、巻き戻しカードで囲んだカード。どちらかが失敗したら、全部取り消す。</p>';
+    if (showTx) h += '<p class="legend"><i></i>赤い枠：巻き戻しで囲んだカード</p>';
     return h + '</section>';
   }
 

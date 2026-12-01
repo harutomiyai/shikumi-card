@@ -710,3 +710,109 @@ body.framed { overflow: hidden; height: 100vh; }
 .bar i { min-width: 8px; }
 #capSlot .replay { line-height: 1.4; padding: 2px 11px; top: 7px; }
 .rail #capSlot .cap.px { padding-top: 36px; }
+
+
+/* ==================================================================
+   世界観の統一：ボクセルのブロック
+   ・面は平らな色。輪郭の枠と影は付けない（「枠線と影が両方ついているので浮いて見える」）
+   ・下に同じ色の濃い面だけ付ける（ブロックの側面）。角は 6px（小さい部品は 4px）で統一
+   ・丸薬の形は使わない。文字の色は、背景との比が 4.5 以上
+   ================================================================== */
+:root { --r: 6px; --r-s: 4px; --screen: #2f62c9; --data: #1d8a52; --proc: #b5600a; --inc: #b8312f; --sub: #575063; --ink: #2a2438; }
+
+/* 基本：.px は、枠も影もない平らな面（下の側面だけ） */
+.px { border: 0; border-bottom: 5px solid var(--side, rgba(42, 36, 56, .3)); border-radius: var(--r); box-shadow: none; }
+.question.px, .cap.px, .table.px, .fb.px, .sheet.px, .prompt.px, textarea.px, .tbub, .kscr.px, .book.px { border-bottom: 0; }
+.fb.px.ok { border-left: 6px solid var(--green); } .fb.px.ng { border-left: 6px solid var(--red); }
+
+/* ボタン（押せる物）：色面＋下の側面 */
+.btn.px { border: 0; border-bottom: 6px solid var(--side); border-radius: var(--r); box-shadow: none; --side: #b97d0b; }
+.btn.px.red { --side: #a63f30; }
+.btn.px.ghost { --side: #cdbf9f; box-shadow: none; }
+.btn.px:hover:not([disabled]) { transform: translateY(-2px); box-shadow: none; }
+.btn.px:active:not([disabled]) { transform: translateY(4px); border-bottom-width: 2px; box-shadow: none; }
+.btn.px[disabled] { border: 0; border-bottom: 6px solid #cfc6b4; --face: #e4ddd0; color: #6a6378; box-shadow: none; }
+.link { border: 0; border-bottom: 4px solid #cdbf9f; border-radius: var(--r); background: #fffaf0; box-shadow: none; color: var(--ink); min-height: 32px; }
+.link:hover { background: #fff; box-shadow: none; transform: translateY(-1px); }
+.link:active { transform: translateY(2px); border-bottom-width: 2px; box-shadow: none; }
+.hintbtn, .hintbtn:hover { border: 0; background: none; min-height: 32px; padding: 6px 10px; }
+#capSlot .replay { min-height: 30px; padding: 4px 12px; box-shadow: none; }
+.hud .link { border-radius: var(--r); }
+
+/* 題材ボタン */
+.app { border: 0; border-bottom: 8px solid var(--side); border-radius: var(--r); box-shadow: none; --side: #d9a441; }
+.app.a-cart { --side: #6fa585; } .app.a-booking { --side: #e08fae; }
+.app:hover { box-shadow: none; transform: translateY(-3px); }
+.app:active { box-shadow: none; transform: translateY(5px); border-bottom-width: 3px; }
+.app .aico { border: 0; border-radius: var(--r-s); }
+.app em { border-radius: var(--r-s); box-shadow: none; }
+
+/* カード */
+.card.px { border: 0; border-bottom: 7px solid var(--c, #2a2438); border-radius: var(--r); box-shadow: none; }
+.card.incident.px { border-bottom-color: #8a2222; }
+.card .band { border-radius: var(--r) var(--r) 0 0; }
+button.card:hover:not([disabled]) { transform: translateY(-4px); box-shadow: none; }
+button.card:active:not([disabled]) { transform: translateY(2px); box-shadow: none; }
+button.card[aria-pressed="true"] { transform: translateY(-8px); box-shadow: none; outline: 4px solid #e8590c; outline-offset: 0; }
+button.card.right { box-shadow: none; outline: 4px solid var(--green); outline-offset: 0; }
+button.card.bad { outline: 4px solid var(--red); outline-offset: 0; box-shadow: none; }
+
+/* 面（読む物）：平らで、角は同じ */
+.question.px, .cap.px, .table.px, .fb.px, .steps3 li, .kd, .bpc, .slot, .sheet, .prompt, .versus > div, .tbub, .eyebrow, .qchip, .qneed, .seg, .count, .howbtn, .hand::before, h1 .mk, .tut .spot, .chip { border-radius: var(--r-s); box-shadow: none; }
+.question.px, .cap.px, .table.px, .fb.px, .sheet, .tbub { border-radius: var(--r); }
+.slot { border-radius: var(--r); }
+.bar, .bar i { border-radius: var(--r-s); }
+.steps3 b { box-shadow: none; }
+.chip { border-bottom: 3px solid rgba(0, 0, 0, .25); }
+.tbub { border-bottom: 6px solid var(--ink); }
+.versus > div { border-radius: var(--r); }
+textarea.px { border: 2px solid rgba(42, 36, 56, .5); border-radius: var(--r); }
+
+/* お店の中の札・窓：同じ四角い面 */
+.ov .tag, .tag { border-radius: var(--r-s); box-shadow: none; border-bottom: .5cqw solid rgba(0, 0, 0, .28); }
+.ov .bub, .bub { border-radius: var(--r-s); box-shadow: none; }
+.ov .banner, .ov .packet, .ov .plate { border-radius: var(--r-s); box-shadow: none; }
+.ov .kscr, .ov .book { border-radius: var(--r-s); }
+.book .none { color: #5a5368; }
+
+/* 種類の色は、文字に使える濃さ */
+.slot .lab, .slot.filled .lab, .railL .slot .lab, .bpc b { color: var(--c); }
+.slot.cur .lab, .railL .slot.cur .lab { color: #b84a05; }
+.bpc em, .slot .ph { color: #5a5368; }
+.slot .ph { color: #b84a05; }
+.sect, .sectnote, .stat, .lede { color: #575063; }
+.sub, .tlab { color: #3a3448; }
+.tlab b { color: #b84a05; }
+
+/* 点検で見つかった残り */
+:root { --data: #167a45; --proc: #a85500; --green: #0f7a43; --yellow: #c24a05; }
+.book .lines p.none { color: #5a5368; }
+.home h1 .hot { color: #a8430a; }
+.steps3 b { background: #c24a05; }
+button.chip { min-height: 32px; }
+.card.incident .band { border-radius: var(--r) var(--r) 0 0; }
+textarea.px { box-shadow: none; }
+.framed .game { height: calc(768px - 88px); }
+:root { --neu: #4a6197; }
+.railL .slot { flex-direction: column; align-items: flex-start; gap: 3px; padding: 6px 10px 7px; min-height: 0; }
+.railL .slot .lab { width: auto; font-size: 11px; line-height: 1.2; }
+.railL .slot .chip { margin: 0; }
+.railL .slot > .chip + .chip { margin-left: 0; }
+.railL .slot { flex-flow: row wrap; align-items: center; }
+.railL .slot .lab { flex: 0 0 100%; }
+.railL .slot { flex-flow: row wrap; align-items: center; gap: 4px 5px; padding: 5px 8px; min-height: 40px; }
+.railL .slot .lab { flex: 0 0 74px; width: 74px; font-size: 12px; }
+.railL .table { padding: 8px 10px 10px; }
+.railL .tlab { margin-bottom: 6px; }
+.railL .legend { margin-top: 6px; font-size: 11.5px; line-height: 1.5; }
+@media (min-width: 1001px) { .stage, .stepmode .stage { grid-template-columns: 284px minmax(0, 1fr) 300px; } }
+.railL .slot .lab { flex-basis: 58px; width: 58px; }
+.railL .slot { min-height: 36px; padding: 4px 8px; }
+.railL .slot .chip { font-size: 12px; padding: 2px 7px; }
+.railL .slot .lab { flex-basis: 70px; width: 70px; }
+.app.a-ticket { --tint: #ffc46b; --side: #d9953a; }
+.railL .slot { min-height: 34px; padding: 3px 8px; }
+.railL .legend { margin-top: 4px; white-space: nowrap; }
+.railL .table { padding: 6px 10px 8px; }
+.railL .slot .lab { flex-basis: 56px; width: 56px; }
+.railL .slot .chip { padding: 2px 6px; }
