@@ -929,3 +929,46 @@ button.card:hover:not([disabled]) { box-shadow: inset 0 3px 0 rgba(255, 255, 255
 button.card[aria-pressed="true"] { box-shadow: inset 0 3px 0 rgba(255, 255, 255, .5), inset 3px 0 0 rgba(255, 255, 255, .2), 0 11px 0 rgba(42, 36, 56, .16); }
 button.card:active:not([disabled]) { box-shadow: inset 0 3px 0 rgba(0, 0, 0, .12); }
 .hand { padding-bottom: 20px; }
+
+
+/* ==================================================================
+   3Dボタン（参考：web-dev.tech「3Dボタン」）
+   ベタ塗りの面 ＋ 同じ色の濃い硬い影（下に5〜8px）。触ると沈み、押すと影が消える。
+   グラデーションや内側の縁は使わない。
+   ================================================================== */
+.btn.px, .link, .hintbtn, .app, .card.px, #capSlot .replay, .app em { border: 0; background-image: none; }
+
+/* 操作ボタン */
+.btn.px { background: var(--face); --face: #ffd150; --side: #e5ab1a; border-radius: 999px; box-shadow: 0 6px 0 var(--side); margin: 0 0 8px; transform: none; transition: transform .1s, box-shadow .1s; }
+.btn.px.red { --face: #d12b40; --side: #a81e30; color: #fff; }
+.btn.px.ghost { --face: #fffdf6; --side: #cdbf9f; }
+.btn.px:hover:not([disabled]) { transform: translateY(3px); box-shadow: 0 3px 0 var(--side); margin-bottom: 8px; background-image: none; }
+.btn.px:active:not([disabled]) { transform: translateY(6px); box-shadow: 0 0 0 var(--side); border-bottom: 0; background-image: none; }
+.btn.px[disabled] { --face: #e4ddd0; --side: #cbc2b0; color: #6a6378; box-shadow: 0 6px 0 var(--side); background-image: none; }
+.btn.px:not(.ghost):not([disabled])::after { content: "▶"; }
+
+/* 小さなボタン（もう一度見る・ヒント・あそびかた・最初から・音） */
+.link, .hintbtn { background: #fffdf6; border-radius: 999px; box-shadow: 0 4px 0 #cdbf9f; padding: 5px 18px; min-height: 34px; margin-bottom: 4px; transition: transform .1s, box-shadow .1s; }
+.link:hover, .hintbtn:hover { background: #fff; transform: translateY(2px); box-shadow: 0 2px 0 #cdbf9f; border: 0; background-image: none; }
+.link:active, .hintbtn:active { transform: translateY(4px); box-shadow: 0 0 0 #cdbf9f; border: 0; background-image: none; }
+#capSlot .replay { border-radius: 999px; box-shadow: 0 3px 0 #cdbf9f; margin: 0; padding: 3px 14px; }
+#capSlot .replay:hover { transform: translateY(1px); box-shadow: 0 2px 0 #cdbf9f; }
+#capSlot .replay:active { transform: translateY(3px); box-shadow: none; }
+.hud .link { margin-bottom: 4px; }
+
+/* 題材ボタン */
+.app { border-radius: 16px; box-shadow: 0 8px 0 var(--side); margin-bottom: 12px; transition: transform .1s, box-shadow .1s; }
+.app:hover { transform: translateY(3px); box-shadow: 0 5px 0 var(--side); background-image: none; }
+.app:active { transform: translateY(8px); box-shadow: 0 0 0 var(--side); background-image: none; }
+.app em { background: #2a2438; border-radius: 999px; box-shadow: 0 4px 0 #0f0b18; margin-bottom: 4px; }
+.app:hover em { background: #e8590c; box-shadow: 0 4px 0 #a8430a; }
+
+/* カード */
+.card.px { border-radius: 10px; box-shadow: 0 8px 0 var(--c, #2a2438); margin-bottom: 8px; transition: transform .1s, box-shadow .1s; }
+.card .band { border-radius: 10px 10px 0 0; }
+.card.incident.px { box-shadow: 0 8px 0 #8a2222; }
+button.card:hover:not([disabled]) { transform: translateY(-4px); box-shadow: 0 12px 0 var(--c, #2a2438); }
+button.card:active:not([disabled]) { transform: translateY(4px); box-shadow: 0 4px 0 var(--c, #2a2438); }
+button.card[aria-pressed="true"] { transform: translateY(-6px); box-shadow: 0 14px 0 var(--c, #2a2438); outline: 4px solid #e8590c; outline-offset: 0; }
+button.card.right { box-shadow: 0 8px 0 var(--c, #2a2438); }
+.hand { padding-bottom: 24px; }

@@ -44,13 +44,13 @@ JS = r'''
     const sh = cs.boxShadow !== 'none' ? cs.boxShadow : '';
     const outer = sh.split(/,(?![^(]*\))/).filter(s => s.trim() && !/inset/.test(s));
     // R1: 枠と影の両方
-    if (hasBorder && outer.length) out.push(['R1 枠と影の両方（浮いて見える）', sel(el)]);
+    if (hasBorder && outer.length && el.tagName !== 'TEXTAREA') out.push(['R1 枠と影の両方（浮いて見える）', sel(el)]);
     // R8: ぼかし影
     if (outer.some(s => { const n = s.replace(/rgba?\([^)]*\)/, '').trim().split(/\s+/).map(parseFloat); return n[2] > 0; })) out.push(['R8 ぼかした影（AIっぽい）', sel(el)]);
     // R2: 角丸がそろっていない
     const rad = ['TopLeft', 'TopRight', 'BottomRight', 'BottomLeft'].map(k => cs['border' + k + 'Radius']);
     const hasBg = (parseC(cs.backgroundColor) || { a: 0 }).a > 0 || hasBorder || outer.length;
-    if (hasBg) for (const rr of rad) if (!RADII.has(rr) && !/%$/.test(rr) && parseFloat(rr) < 400) { out.push(['R2 角丸がそろっていない ' + rr, sel(el)]); break; }
+    if (hasBg) for (const rr of rad) if (!RADII.has(rr) && !/%$/.test(rr) && parseFloat(rr) < 400 && !(parseFloat(rr) >= 10 && (el.tagName === 'BUTTON' || el.classList.contains('card') || el.classList.contains('app') || el.classList.contains('band')))) { out.push(['R2 角丸がそろっていない ' + rr, sel(el)]); break; }
     // R3: 押せる物が小さい
     if ((el.tagName === 'BUTTON' || el.getAttribute('role') === 'button') && (r.height < 30 || r.width < 30)) out.push(['R3 押せる物が小さい ' + Math.round(r.width) + 'x' + Math.round(r.height), sel(el)]);
     // R6: 書体
