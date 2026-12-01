@@ -668,3 +668,45 @@ body.framed { overflow: hidden; height: 100vh; }
 .railL .slot .lab { width: 82px; white-space: nowrap; }
 .hand { padding-top: 36px; }
 .hand::before { top: 6px; }
+
+
+/* ==== 整理：部品を減らして、設計図の帯をお店の下に ==== */
+.prog { display: inline-flex; align-items: center; gap: 12px; font-size: 15px; color: #2a2438; }
+.prog b { font-weight: 400; }
+.bar { display: block; width: 160px; height: 10px; border-radius: 6px; background: rgba(42, 36, 56, .18); overflow: hidden; }
+.bar i { display: block; height: 100%; background: #e8590c; border-radius: 6px; transition: width .4s var(--ease); }
+.seg, .dots { display: none; }
+.stepmode .stage { grid-template-columns: minmax(0, 1fr) 300px; }
+.stepmode .center { flex-direction: column; justify-content: flex-start; gap: 6px; }
+.stepmode #storeSlot { flex: 1; min-height: 0; width: 100%; }
+.bp { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: min(100%, 640px); margin: 0 auto 4px; z-index: 1; }
+.bpc { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 5px; min-height: 40px; padding: 6px 10px; border-radius: 12px; background: rgba(255, 250, 240, .92); border-left: 6px solid var(--c); font-size: 13px; }
+.bpc b { width: 100%; font-weight: 400; font-size: 11px; color: var(--c); line-height: 1; }
+.bpc em { font-style: normal; color: #9a93a6; font-size: 12px; }
+.bp .chip { display: inline-block; width: auto; font-size: 12px; padding: 2px 8px; }
+.stepmode .hand { padding-top: 34px; }
+/* 右の欄：説明・ボタン・ヒントだけ */
+.capbox { position: relative; }
+#capSlot .replay { position: absolute; top: 6px; right: 8px; min-height: 0; padding: 3px 11px; font-size: 12px; align-self: auto; box-shadow: 0 2px 0 #2a2438; }
+#capSlot .cap.px::before { padding-right: 90px; }
+.rail .actions { grid-template-columns: 1fr; }
+.rail .actions .btn { min-height: 60px; font-size: 19px; }
+.hintbtn { justify-self: center; border: 0; background: none; box-shadow: none; text-decoration: underline; text-underline-offset: 4px; color: #4a4358; min-height: 0; padding: 2px 6px; }
+.hintbtn:hover { background: none; box-shadow: none; color: #e8590c; transform: none; }
+.hintbtn:active { transform: none; box-shadow: none; }
+.btn.px[disabled]::after { content: none; }
+
+.stepmode .stage { grid-template-columns: 252px minmax(0, 1fr) 300px; }
+.stepmode .center { flex-direction: row; justify-content: center; }
+.bp { display: flex; flex-direction: column; gap: 8px; width: 100%; margin: 0; }
+.bptl { font-size: 14px; margin: 0 0 2px; color: #2a2438; }
+.bpc { min-height: 58px; padding: 8px 12px 10px; gap: 5px; }
+.bpc b { font-size: 12px; margin-bottom: 2px; }
+.bpc em { font-size: 13px; }
+.bp .chip { font-size: 13px; padding: 3px 9px; }
+#capSlot .cap.px { padding-top: 30px; }
+#capSlot .cap.px::before { position: absolute; top: 9px; left: 14px; padding-right: 0; margin: 0; }
+.rail #capSlot .cap.px { padding-top: 32px; }
+.bar i { min-width: 8px; }
+#capSlot .replay { line-height: 1.4; padding: 2px 11px; top: 7px; }
+.rail #capSlot .cap.px { padding-top: 36px; }

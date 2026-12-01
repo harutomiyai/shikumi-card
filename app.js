@@ -131,9 +131,10 @@
   function drawPhase() {
     if (!S) { phase.innerHTML = ''; resetBtn.hidden = true; return; }
     resetBtn.hidden = false;
-    var seg = S.view === 'step' ? 0 : (S.view === 'wrap' || S.view === 'fail') ? 1 : 2, dots = '';
-    steps().forEach(function (_, k) { dots += '<i class="' + (S.view !== 'step' || k < S.i || (k === S.i && S.done) ? 'done' : k === S.i ? 'cur' : '') + '"></i>'; });
-    phase.innerHTML = '<span class="seg' + (seg === 0 ? ' on' : '') + '">① 質問<span class="dots">' + dots + '</span></span><span class="seg' + (seg === 1 ? ' on' : '') + '">② トラブル</span><span class="seg' + (seg === 2 ? ' on' : '') + '">③ メモ</span>';
+    var n = steps().length, total = n + 3;
+    var turn = S.view === 'step' ? S.i + (S.done ? 1 : 0) : S.view === 'wrap' ? n + (S.wrapDone ? 2 : 1) : S.view === 'fail' ? n + 2 : total;
+    var label = S.view === 'step' ? '質問 ' + (S.i + 1) + ' / ' + n : S.view === 'wrap' || S.view === 'fail' ? 'トラブル' : 'できあがり';
+    phase.innerHTML = '<span class="prog"><b>' + label + '</b><span class="bar"><i style="width:' + Math.round(turn / total * 100) + '%"></i></span></span>';
   }
 
   /* ---------- 部品 ---------- */
@@ -207,20 +208,28 @@
     }, function () { demoTimer = setTimeout(homeDemo, 2800); });
   }
 
-  function gameOpen(q, chip, kind, need) {
-    return '<div class="view game"><h2 class="question px" tabindex="-1" data-focus><span class="qchip k-' + kind + '">' + esc(chip) + '</span><span class="qtx">' + esc(q) + '</span>' + (need ? '<span class="qneed">' + esc(need) + '</span>' : '') + '</h2>' +
-      '<div class="stage"><aside class="rail railL">' + tableHtml() + '</aside><div class="center"><div id="storeSlot"></div></div>' +
+  function blueprintHtml() {
+    var h = '<div class="bp" aria-label="設計図"><p class="bptl">あなたの設計図</p>';
+    [['screen', '画面'], ['data', 'データ'], ['proc', '処理']].forEach(function (k) {
+      var chips = '';
+      S.lane.forEach(function (c, n) { if (c.kind === k[0]) chips += '<span class="chip k-' + k[0] + (S.justAdded.indexOf(n) >= 0 ? ' new' : '') + '">' + esc(c.t) + '</span>'; });
+      h += '<div class="bpc k-' + k[0] + '"><b>' + k[1] + '</b>' + (chips || '<em>まだ</em>') + '</div>';
+    });
+    return h + '</div>';
+  }
+  function gameOpen(q, chip, kind, need, bp) {
+    return '<div class="view game' + (bp ? ' stepmode' : '') + '"><h2 class="question px" tabindex="-1" data-focus><span class="qchip k-' + kind + '">' + esc(chip) + '</span><span class="qtx">' + esc(q) + '</span></h2>' +
+      '<div class="stage"><aside class="rail railL">' + (bp ? blueprintHtml() : tableHtml()) + '</aside><div class="center"><div id="storeSlot"></div></div>' +
       '<aside class="rail railR"><div id="capSlot"></div>';
   }
 
   function renderStep() {
     var st = steps()[S.i], cards = S.order[S.i];
     var need = st.cards.filter(function (c) { return c.ok; }).length;
-    var h = gameOpen(st.q, KIND[st.kind] + 'の質問　' + (S.i + 1) + '/' + steps().length, st.kind, S.done ? '' : need + '枚選ぶ');
+    var h = gameOpen(st.q, KIND[st.kind] + 'の質問　' + (S.i + 1) + '/' + steps().length, st.kind, '', true);
     if (!S.done) {
-      h += '<div class="actions"><button class="btn px" type="button" data-act="decide" id="decide"' + (S.sel.length === need ? '' : ' disabled') + '>これで決定</button>' +
-        '<span class="count' + (S.sel.length === need ? ' ok' : '') + '" id="count">' + cntText(need) + '</span>' +
-        '<button class="link" type="button" data-act="hint">ヒント</button></div>';
+      h += '<div class="actions"><button class="btn px" type="button" data-act="decide" id="decide"' + (S.sel.length === need ? '' : ' disabled') + '>' + btnText(need) + '</button>' +
+        '<button class="link hintbtn" type="button" data-act="hint">ヒントを見る</button></div>';
       if (S.showHint) h += '<p class="hintline">ヒント：' + esc(st.hint) + '</p>';
     }
     if (S.fb) h += S.fb;
@@ -381,6 +390,10 @@
   }
 
   /* ---------- 操作 ---------- */
+  function btnText(need) {
+    var d = need - S.sel.length;
+    return d > 0 ? 'あと ' + d + '枚 選ぶ' : d === 0 ? 'これで決定' : (S.sel.length - need) + '枚 多すぎます';
+  }
   function cntText(need) {
     var d = need - S.sel.length;
     return d > 0 ? 'あと ' + d + '枚 選ぶ' : d === 0 ? 'OK！決定しよう' : S.sel.length - need + '枚 多すぎます';
@@ -391,7 +404,7 @@
     if (S.view === 'step') {
       var need = steps()[S.i].cards.filter(function (c) { return c.ok; }).length;
       btn.disabled = S.sel.length !== need;
-      if (cnt) { cnt.textContent = cntText(need); cnt.className = 'count' + (S.sel.length === need ? ' ok' : ''); }
+      btn.textContent = btnText(need);
     } else if (S.view === 'wrap') {
       btn.disabled = !S.wrapSel.length;
       if (cnt) cnt.textContent = 'いま ' + S.wrapSel.length + '枚';
