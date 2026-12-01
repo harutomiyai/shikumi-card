@@ -70,7 +70,7 @@
   /* ---------- あそびかた（チュートリアル） ---------- */
   var TUT = [
     { sel: null, t: 'このゲームは？', d: 'アプリが動くしくみを、お店にたとえて体験します。\nAIにアプリを作ってもらうとき、「何を、どう作るか」を正しく伝えるための練習です。' },
-    { sel: '.question', t: '① 質問を読む', d: 'ここに質問が出ます。\n例：「お客さんが買うとき、最初に置く画面は？」' },
+    { sel: '.question', t: '① 質問を読む', d: 'ここに質問が出ます。\n例：「お客さんが券売機の前に立った。使う画面は、どれ？」' },
     { sel: '.center', t: '② お店を見る', d: 'お店は、アプリの中身のたとえです。\n画面＝お客さんが触る券売機\n処理＝裏で働く店員さん\nデータ＝しまっておく棚' },
     { sel: '.hand', t: '③ カードを選ぶ', d: '答えだと思うカードを、下から押して選びます。何枚選ぶかは、右に出ます。' },
     { sel: '#decide', t: '④ 「これで決定」を押す', d: '合っていれば、お店が動いて、なぜ合っているかを見せてくれます。まちがえても、何度でも選び直せます。' },
@@ -142,7 +142,7 @@
     return '<button class="card px k-' + kind + (right ? ' right' : '') + (dim ? ' dim' : '') + (bad ? ' bad' : '') + '" type="button" data-act="opt" data-idx="' + idx + '" aria-pressed="' + on + '"' + (locked ? ' disabled' : '') + '>' +
       '<span class="band"><em>' + KIND[kind] + 'カード</em><i class="num" aria-hidden="true">' + (num ? idx + 1 : '') + '</i></span>' +
       '<span class="art" style="background:' + window.Icons.bg(kind) + '">' + window.Icons.svg(c.t, kind) + '</span>' +
-      '<b>' + esc(c.t) + '</b><span class="note">' + esc(c.n) + '</span></button>';
+      '<b>' + esc(c.t) + '</b>' + (locked ? '<span class="note">' + esc(c.n) + '</span>' : '<span class="note" aria-hidden="true">&nbsp;</span>') + '</button>';
   }
 
   // 場：ここに決まったカードが設計になる
