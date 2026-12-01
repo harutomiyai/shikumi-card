@@ -56,8 +56,8 @@
     else if (S.view === 'wrap') cur = steps().length;
     else if (S.view === 'fail') cur = steps().length + 1;
     else cur = steps().length + 2;
-    var h = '';
-    for (var k = 0; k < n; k++) h += '<i class="' + (k < cur ? 'done' : k === cur ? 'now' : '') + '"></i>';
+    var h = '', cols = steps().map(function (st) { return 'var(--' + st.kind + ')'; }).concat(['var(--inc)', 'var(--inc)', 'var(--ink)']);
+    for (var k = 0; k < n; k++) h += '<i class="' + (k < cur ? 'done' : k === cur ? 'now' : '') + '" style="--c:' + cols[k] + '"></i>';
     bar.innerHTML = h;
   }
 
@@ -72,11 +72,11 @@
       var c = S.lane[k];
       if (wrapping) {
         var on = S.wrapSel.indexOf(k) >= 0;
-        h += '<li><button class="pick" type="button" data-act="lanepick" data-k="' + k + '" aria-pressed="' + on + '">' +
+        h += '<li class="kind-' + c.kind + '"><button class="pick" type="button" data-act="lanepick" data-k="' + k + '" aria-pressed="' + on + '">' +
           '<span class="k">' + KIND[c.kind] + 'カード</span><span class="tt">' + esc(c.t) + '</span></button></li>';
         k++;
       } else if (tx && c.tx) {
-        h += '<li><div class="wrap"><span class="cap">巻き戻しカード</span><span class="k" style="margin-bottom:6px">どちらかが失敗したら、全部取り消す</span>';
+        h += '<li class="kind-inc"><div class="wrap"><span class="cap">巻き戻しカード</span><span class="k" style="margin-bottom:6px">どちらかが失敗したら、全部取り消す</span>';
         var first = true;
         while (k < S.lane.length && S.lane[k].tx) {
           h += '<div class="item"><span class="k">' + KIND[S.lane[k].kind] + 'カード</span><span class="tt">' + esc(S.lane[k].t) + '</span></div>';
@@ -84,7 +84,7 @@
         }
         h += '</div></li>';
       } else {
-        var cls = S.justAdded.indexOf(k) >= 0 ? ' class="new"' : '';
+        var cls = ' class="kind-' + c.kind + (S.justAdded.indexOf(k) >= 0 ? ' new' : '') + '"';
         h += '<li' + cls + '><span class="k">' + KIND[c.kind] + 'カード</span><span class="tt">' + esc(c.t) + '</span></li>';
         k++;
       }
@@ -99,15 +99,15 @@
       '<h1>AIに頼む前に、<br>しくみをカードで決める</h1>' +
       '<p class="sub">アプリの設計を、カードを並べて体験します。プログラムは読めなくて大丈夫です。</p>' +
       '<ul class="rules">' +
-      '<li><b>ルール1</b><span>質問に答えて、カードを並べる</span></li>' +
-      '<li><b>ルール2</b><span>事件カードが出たら、巻き戻しカードで直す</span></li>' +
-      '<li><b>ルール3</b><span>最後に、設計メモを書く</span></li></ul>' +
+      '<li class="k-screen"><b>ルール1</b><span>質問に答えて、カードを並べる</span></li>' +
+      '<li class="k-inc"><b>ルール2</b><span>事件カードが出たら、巻き戻しカードで直す</span></li>' +
+      '<li class="k-data"><b>ルール3</b><span>最後に、設計メモを書く</span></li></ul>' +
       '<p class="small sub" style="margin-top:10px">順番・点数・枚数は、画面が自動で数えます。</p>' +
       '<div class="section"><h2>4種類のカード</h2><div class="types">' +
-      '<div class="type"><b>画面カード</b><span>見る・押すもの</span></div>' +
-      '<div class="type"><b>データカード</b><span>保存しておく情報</span></div>' +
-      '<div class="type"><b>処理カード</b><span>裏で動く計算や確認</span></div>' +
-      '<div class="type inc"><b>事件カード</b><span class="sub">うまくいかない場面</span></div></div></div>' +
+      '<div class="type k-screen"><b>画面カード</b><span>見る・押すもの</span></div>' +
+      '<div class="type k-data"><b>データカード</b><span>保存しておく情報</span></div>' +
+      '<div class="type k-proc"><b>処理カード</b><span>裏で動く計算や確認</span></div>' +
+      '<div class="type k-inc"><b>事件カード</b><span>うまくいかない場面</span></div></div></div>' +
       '<div class="section"><h2>題材を選ぶ</h2><div class="apps">';
     APPS.forEach(function (a) {
       h += '<button class="app" type="button" data-act="start" data-id="' + a.id + '"><b>' + esc(a.name) + '</b><span>' + esc(a.short) + '</span></button>';
@@ -122,7 +122,7 @@
       var on = selArr.indexOf(idx) >= 0;
       var right = locked && c.ok;
       h += '<button class="opt' + (right ? ' right' : '') + '" type="button" data-act="opt" data-idx="' + idx + '" aria-pressed="' + on + '"' + (locked ? ' disabled' : '') + '>' +
-        '<b>' + esc(c.t) + '</b><span>' + esc(c.n) + '</span></button>';
+        '<i class="num" aria-hidden="true">' + (idx + 1) + '</i><b>' + esc(c.t) + '</b><span>' + esc(c.n) + '</span></button>';
     });
     return h + '</div>';
   }
@@ -130,7 +130,7 @@
   function renderStep() {
     var st = steps()[S.i], cards = S.order[S.i];
     var need = st.cards.filter(function (c) { return c.ok; }).length;
-    var h = '<div class="view play"><div>' +
+    var h = '<div class="view play k-' + st.kind + '"><div>' +
       '<span class="kindtag">' + (S.i + 1) + ' / ' + steps().length + '　' + KIND[st.kind] + 'カード</span>' +
       '<h2 class="question" tabindex="-1" data-focus>' + esc(st.q) + '</h2>';
     h += optionsHtml(cards, S.sel, S.done);
@@ -153,7 +153,7 @@
 
   function renderWrap() {
     var x = S.app.incident;
-    var h = '<div class="view play"><div>' + incidentCard() +
+    var h = '<div class="view play k-inc"><div>' + incidentCard() +
       '<h2 class="question" tabindex="-1" data-focus>' + esc(x.wrapQ) + '</h2>' +
       '<p class="sub small">右の「設計の流れ」のカードを押して選びます。</p>';
     if (!S.wrapDone) {
@@ -169,7 +169,7 @@
   }
 
   function renderFail() {
-    var x = S.app.incident, h = '<div class="view play"><div>' + incidentCard() +
+    var x = S.app.incident, h = '<div class="view play k-inc"><div>' + incidentCard() +
       '<h2 class="question" tabindex="-1" data-focus>' + esc(x.failQ) + '</h2><div class="options" role="group">';
     S.failOrder.forEach(function (o, idx) {
       var on = S.failSel === idx, right = S.failDone && o.ok;
@@ -206,11 +206,11 @@
     function dd(arr) { return '<dd>' + arr.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + '</dd>'; }
     var h = '<div class="view"><span class="kindtag">設計メモ</span>' +
       '<h2 class="question" tabindex="-1" data-focus>できあがり。これをAIに渡すと、動くアプリが作れます</h2>' +
-      '<div class="memo"><dl><dt>画面</dt>' + dd(p.screen) + '<dt>データ</dt>' + dd(p.data) + '<dt>処理</dt>' + dd(p.proc) + '<dt>失敗時</dt>' + dd(p.fail) + '</dl></div>' +
-      '<div class="cols"><div class="col"><h3>ぼんやり頼むと</h3><p class="say">「いい感じの' + esc(a.name) + 'を作って」</p>' +
+      '<div class="memo"><dl><dt class="k-screen">画面</dt>' + dd(p.screen) + '<dt class="k-data">データ</dt>' + dd(p.data) + '<dt class="k-proc">処理</dt>' + dd(p.proc) + '<dt class="k-inc">失敗時</dt>' + dd(p.fail) + '</dl></div>' +
+      '<div class="cols"><div class="col warm"><h3>ぼんやり頼むと</h3><p class="say">「いい感じの' + esc(a.name) + 'を作って」</p>' +
       '<p class="sub small" style="margin:0">AIが決められなくて、勝手に決める。たとえば：</p><ul>' +
       a.vague.map(function (q) { return '<li>' + esc(q) + '</li>'; }).join('') + '</ul></div>' +
-      '<div class="col dark"><h3>設計メモを渡すと</h3><p class="say">上のことが、先に決まっている</p>' +
+      '<div class="col good"><h3>設計メモを渡すと</h3><p class="say">上のことが、先に決まっている</p>' +
       '<p class="sub small" style="margin:0">AIは迷わずに作れる。直すのは、決めたところだけ。</p></div></div>' +
       '<div class="section" style="margin-top:28px"><h3>AIへの一言（自分の言葉で）</h3>' +
       '<textarea id="note" placeholder="例：スマホで見やすくしてください" aria-label="AIへの一言">' + esc(S.note) + '</textarea>' +
@@ -239,7 +239,7 @@
 
   /* ---------- 判定 ---------- */
   function fbHtml(ok, title, items) {
-    return '<div class="fb" role="status"><h3>' + esc(title) + '</h3><ul>' + items.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul></div>';
+    return '<div class="fb ' + (ok ? 'ok' : 'ng') + '" role="status"><h3>' + (ok ? '✓ ' : '') + esc(title) + '</h3><ul>' + items.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul></div>';
   }
 
   function decideStep() {
@@ -373,6 +373,17 @@
     if (e.target.id === 'note') {
       S.note = e.target.value;
       document.getElementById('prompt').textContent = promptText();
+    }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (!S || e.target.tagName === 'TEXTAREA' || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (/^[1-9]$/.test(e.key)) {
+      var o = root.querySelectorAll('.opt:not([disabled])')[parseInt(e.key, 10) - 1];
+      if (o) o.click();
+    } else if (e.key === 'Enter' && e.target.tagName !== 'BUTTON') {
+      var b = root.querySelector('#decide:not([disabled]), [data-act=next], [data-act=tofail], [data-act=tomemo]');
+      if (b) b.click();
     }
   });
 
