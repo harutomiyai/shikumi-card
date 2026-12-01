@@ -143,8 +143,9 @@
   }
 
   function gameOpen(q) {
-    return '<div class="view game"><div class="stage"><div class="left"><div id="storeSlot"></div></div><div class="side">' +
-      '<h2 class="question px" tabindex="-1" data-focus>' + esc(q) + '</h2><div id="capSlot"></div>' + tableHtml();
+    return '<div class="view game"><h2 class="question px" tabindex="-1" data-focus>' + esc(q) + '</h2>' +
+      '<div class="stage"><aside class="rail railL">' + tableHtml() + '</aside><div class="center"><div id="storeSlot"></div></div>' +
+      '<aside class="rail railR"><div id="capSlot"></div>';
   }
 
   function renderStep() {
@@ -159,7 +160,7 @@
     }
     if (S.fb) h += S.fb;
     if (S.done) h += '<div class="actions"><button class="btn px" type="button" data-act="next">' + (S.i === steps().length - 1 ? '事件が起きた' : '次の質問へ') + '</button></div>';
-    h += '</div></div><div class="hand">';
+    h += '</aside></div><div class="hand">';
     cards.forEach(function (c, idx) { h += cardHtml(c, idx, st.kind, S.sel.indexOf(idx) >= 0, S.done, S.bad.indexOf(idx) >= 0, true); });
     return h + '</div></div>';
   }
@@ -175,7 +176,7 @@
     }
     if (S.fb) h += S.fb;
     if (S.wrapDone) h += '<div class="actions"><button class="btn px" type="button" data-act="tofail">次へ</button></div>';
-    return h + '</div></div><div class="hand">' + incidentCard() + '</div></div>';
+    return h + '</aside></div><div class="hand">' + incidentCard() + '</div></div>';
   }
 
   function renderFail() {
@@ -184,7 +185,7 @@
     if (!S.failDone) h += '<div class="actions"><button class="btn px" type="button" data-act="faildecide" id="decide"' + (S.failSel === null ? ' disabled' : '') + '>これに決める</button></div>';
     if (S.fb) h += S.fb;
     if (S.failDone) h += '<div class="actions"><button class="btn px" type="button" data-act="tomemo">設計メモを書く</button></div>';
-    h += '</div></div><div class="hand wide">';
+    h += '</aside></div><div class="hand wide">';
     S.failOrder.forEach(function (o, idx) {
       var on = S.failSel === idx, right = S.failDone && o.ok, dim = S.failDone && !o.ok;
       h += '<button class="card px k-neutral' + (right ? ' right' : '') + (dim ? ' dim' : '') + '" type="button" data-act="failopt" data-idx="' + idx + '" aria-pressed="' + on + '"' + (S.failDone ? ' disabled' : '') + '>' +

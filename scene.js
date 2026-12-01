@@ -109,10 +109,10 @@
       '<g>' + st.a + '</g><g class="hls">' + patches + '</g><g>' + st.b + '</g><g class="items"></g><g>' + st.c + '</g><g class="ppl"></g></svg>' +
       '<div class="ov">' +
       '<div class="signtxt" style="' + pc(3.05, 0, 3.55) + '">' + T.sign + '</div>' +
-      '<span class="tag t-screen" style="' + pc(0.2, 2.0, 3.4) + '">画面<small>お客さんが触る</small></span>' +
+      '<span class="tag t-screen" style="' + pc(0.3, 1.5, 3.6) + '">画面<small>お客さんが触る</small></span>' +
       '<span class="tag t-proc" style="' + pc(4.5, 2.6, 3.25) + '">処理<small>裏で働く店員さん</small></span>' +
       '<span class="tag t-data" style="' + pc(7.0, 0.2, 4.0) + '">データ<small>しまっておく所</small></span>' +
-      '<div class="kscr px" style="' + pc(1.7, 4.2, 3.1) + '"></div>' +
+      '<div class="kscr px" style="' + pc(1.6, 4.7, 3.2) + '"></div>' +
       '<div class="plate" style="' + pc(6.45, 1.2, 0.2) + '"></div>' +
       '<div class="book px" style="' + pc(7.05, 3.4, 1.05) + '"><b>' + T.ledgerTitle + '</b><div class="lines"></div></div>' +
       '<div class="bubs"></div><div class="packet"></div><div class="banner"></div></div></div>';
