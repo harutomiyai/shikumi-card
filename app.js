@@ -64,7 +64,60 @@
     S.scene = new window.Scene(app);
     S.scene.prepare('step', 0);
     go(true);
+    if (!tutSeen) { tutSeen = true; setTimeout(function () { tutShow(0); }, 400); }
   }
+
+  /* ---------- あそびかた（チュートリアル） ---------- */
+  var TUT = [
+    { sel: '.question', t: '① 質問を読む', d: 'ここに質問が出ます。「どのカードを置く？」と聞かれます。' },
+    { sel: '.center', t: '② お店を見る', d: 'お店は、アプリの中身のたとえです。\n画面＝お客さんが触る券売機\n処理＝裏で働く店員さん\nデータ＝しまっておく棚' },
+    { sel: '.hand', t: '③ カードを選ぶ', d: '答えは、下のカードから選びます。押すと選べます。何枚選ぶかは、右に出ます。' },
+    { sel: '#decide', t: '④ 場に出す', d: '選んだら「場に出す」。合っていれば、お店が動いて、なぜ合っているかを見せてくれます。まちがえても、何度でも選び直せます。' },
+    { sel: '.railL', t: '⑤ 並んでいく', d: '合っていたカードは、ここに並びます。5問そろうと、アプリの設計が完成します。' },
+    { sel: null, t: '⑥ 最後に事件が起きる', d: '設計ができたら、「同時に買われた」などの事件が起きます。巻き戻しのカードで直せたら、設計メモができて完了です。' }
+  ];
+  var tutLayer = null;
+  function tutClose() {
+    if (tutLayer) { tutLayer.remove(); tutLayer = null; }
+    try { localStorage.setItem('shikumi-tut', '1'); } catch (e) {}
+    var q = root.querySelector('[data-focus]'); if (q) q.focus({ preventScroll: true });
+  }
+  function tutShow(n) {
+    if (n >= TUT.length) { tutClose(); return; }
+    var st = TUT[n], target = st.sel ? document.querySelector(st.sel) : null;
+    if (st.sel && !target) { tutShow(n + 1); return; }
+    if (!tutLayer) { tutLayer = document.createElement('div'); tutLayer.className = 'tut'; document.body.appendChild(tutLayer); }
+    var vw = window.innerWidth, vh = window.innerHeight, bw = Math.min(340, vw - 24), bh = 210, x, y, spot = '';
+    if (target) {
+      target.scrollIntoView({ block: 'nearest' });
+      var r = target.getBoundingClientRect(), pad = 8;
+      spot = '<div class="spot" style="left:' + (r.left - pad) + 'px;top:' + (r.top - pad) + 'px;width:' + (r.width + pad * 2) + 'px;height:' + (r.height + pad * 2) + 'px"></div>';
+      var c = [[r.right + 16, r.top], [r.left - bw - 16, r.top], [r.left, r.bottom + 16], [r.left, r.top - bh - 16]], ok = false;
+      for (var i = 0; i < c.length; i++) { if (c[i][0] >= 8 && c[i][0] + bw <= vw - 8 && c[i][1] >= 8 && c[i][1] + bh <= vh - 8) { x = c[i][0]; y = c[i][1]; ok = true; break; } }
+      if (!ok) { x = r.left + 24; y = r.top + 24; }
+      if (r.width > vw * .5 && r.height < 120) { x = r.left + 24; y = r.bottom + 18; }
+    } else { x = (vw - bw) / 2; y = (vh - bh) / 2; spot = '<div class="spot none"></div>'; }
+    x = Math.max(8, Math.min(x, vw - bw - 8)); y = Math.max(8, Math.min(y, vh - bh - 8));
+    var dots = ''; TUT.forEach(function (_, k) { dots += '<i' + (k === n ? ' class="on"' : '') + '></i>'; });
+    tutLayer.innerHTML = spot + '<div class="tbub" role="dialog" aria-label="あそびかた" style="left:' + x + 'px;top:' + y + 'px;width:' + bw + 'px"><div class="tdots">' + dots + '</div><b>' + esc(st.t) + '</b><p>' + esc(st.d).replace(/\n/g, '<br>') + '</p><div class="tbtn"><button class="link" type="button" data-t="skip">とばす</button><button class="btn px" type="button" data-t="next">' + (n === TUT.length - 1 ? 'はじめる' : '次へ') + '</button></div></div>';
+    tutLayer.dataset.n = n;
+    var nb = tutLayer.querySelector('[data-t=next]'); if (nb) nb.focus();
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('[data-t]');
+    if (!t || !tutLayer) return;
+    if (t.getAttribute('data-t') === 'skip') tutClose(); else tutShow(+tutLayer.dataset.n + 1);
+  });
+  document.addEventListener('keydown', function (e) { if (tutLayer && e.key === 'Escape') tutClose(); });
+  window.addEventListener('resize', function () { if (tutLayer) tutShow(+tutLayer.dataset.n); });
+  function tutStart() {
+    if (!S) { start(APPS[0].id); }
+    else if (S.view !== 'step') { start(S.app.id); }
+    setTimeout(function () { tutShow(0); }, 150);
+  }
+  document.getElementById('how').addEventListener('click', tutStart);
+  var tutSeen = false; try { tutSeen = !!localStorage.getItem('shikumi-tut'); } catch (e) {}
+
   function go(focus) {
     render(true);
     if (focus) {
@@ -135,7 +188,7 @@
       '<ol class="steps3"><li><b>1</b><span>質問に答えて<br>カードを並べる</span></li><li><b>2</b><span>事件が起きたら<br>巻き戻しで直す</span></li><li><b>3</b><span>最後に<br>設計メモを書く</span></li></ol></div>' +
       '<div class="homestage"><div id="homeSlot"></div><div class="kinds" aria-hidden="true">';
     kinds.forEach(function (k) { h += '<span class="kd k-' + k[0] + '"><i></i><b>' + k[1] + '</b></span>'; });
-    h += '</div></div></div><h2 class="sect">題材を選んで、はじめる</h2><div class="apps">';
+    h += '</div></div></div><h2 class="sect">題材を選んで、はじめる<button class="link howbtn" type="button" data-act="how">？ あそびかたを見る</button></h2><div class="apps">';
     APPS.forEach(function (a) {
       h += '<button class="app a-' + a.id + '" type="button" data-act="start" data-id="' + a.id + '"><span class="aico">' + icon[a.id] + '</span>' +
         '<span class="atx"><b>' + esc(a.name) + '</b><span>' + esc(a.short) + '</span></span><em>あそぶ</em></button>';
@@ -358,6 +411,7 @@
     if (!t) return;
     var act = t.getAttribute('data-act'), idx = parseInt(t.getAttribute('data-idx'), 10);
     switch (act) {
+      case 'how': tutStart(); break;
       case 'start': start(t.getAttribute('data-id')); break;
       case 'opt':
         toggle(S.sel, idx); S.bad = [];

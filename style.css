@@ -551,3 +551,18 @@ body.framed { overflow: hidden; height: 100vh; }
 .app b { font-size: 19px; }
 .app .atx > span { color: #4a4358; }
 .app em { font-size: 13px; padding: 7px 10px 7px 12px; right: 12px; top: 12px; }
+
+/* ---- あそびかた（チュートリアル） ---- */
+.tut { position: fixed; inset: 0; z-index: 100; }
+.tut .spot { position: fixed; border-radius: 16px; box-shadow: 0 0 0 9999px rgba(42, 36, 56, .62); outline: 4px solid #ffc23a; outline-offset: 0; pointer-events: none; transition: all .25s var(--ease); }
+.tut .spot.none { left: 50%; top: 50%; width: 0; height: 0; outline: 0; }
+.tbub { position: fixed; background: #fffaf0; color: #2a2438; border: 3px solid #2a2438; border-radius: 18px; padding: 14px 18px 16px; box-shadow: 0 7px 0 #2a2438; }
+.tbub b { display: block; font-size: 20px; margin: 6px 0 4px; color: #e8590c; }
+.tbub p { font-size: 15px; line-height: 1.75; margin: 0 0 12px; }
+.tdots { display: flex; gap: 6px; }
+.tdots i { width: 9px; height: 9px; border-radius: 50%; background: rgba(42, 36, 56, .22); }
+.tdots i.on { background: #e8590c; }
+.tbtn { display: flex; justify-content: space-between; align-items: center; }
+.tbtn .btn.px { min-height: 44px; padding: 6px 22px; font-size: 16px; margin: 0; }
+.howbtn { margin-left: 12px; vertical-align: middle; min-height: 30px; padding: 2px 12px; }
+#how { font-size: 14px; }
