@@ -635,3 +635,36 @@ body.framed { overflow: hidden; height: 100vh; }
 #capSlot .cap.px::before { display: block; position: static; inset: auto; content: "お店のようす"; background: none; font-size: 11px; line-height: 1; color: #e8590c; margin-bottom: 4px; clip-path: none; }
 .count { font-size: 15px; color: #2a2438; background: rgba(255, 250, 240, .75); padding: 6px 12px; border-radius: 10px; }
 .count.ok { background: #5be08f; color: #0f3d24; }
+
+
+/* ==== 細部の見直し ==== */
+/* ヘッダー：高さ・コントラストをそろえる */
+.hud { align-items: center; }
+#phase .seg, .hud .link { height: 40px; min-height: 0; box-sizing: border-box; }
+.hud .link { padding: 0 18px; }
+.seg { padding: 0 16px; }
+.dots i.cur { background: #ffd23f; box-shadow: 0 0 0 2px rgba(255, 210, 63, .5); }
+.seg:not(.on) .dots i.cur { background: #e8590c; box-shadow: none; }
+/* 右の欄：決定ボタンを欄いっぱいに、案内とヒントを1行に */
+.rail .actions { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; }
+.rail .actions .btn { grid-column: 1 / -1; width: 100%; margin: 0; }
+.rail .actions .count { justify-self: stretch; text-align: center; }
+.btn.px[disabled] { color: #6f6880; --face: #e9e2d3; }
+#capSlot .replay { padding: 4px 18px; min-height: 34px; align-self: flex-start; }
+#capSlot { display: flex; flex-direction: column; gap: 8px; }
+.capbox { display: flex; flex-direction: column; gap: 8px; }
+/* 左の欄：種類ごとの色の点 */
+.railL .slot .lab::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 3px; background: var(--c, #999); margin-right: 5px; vertical-align: 0; }
+.railL .slot { background: rgba(255, 255, 255, .55); }
+.railL .slot.filled { background: #fff; border-style: solid; border-color: var(--c); }
+.railL .slot.cur { background: #fff1e4; }
+/* 手札：絵を大きく、題名を大きく。ラベルで「ここから選ぶ」を示す */
+.hand .card .art { height: 104px; }
+.hand .card b { font-size: 19px; padding: 12px 14px 16px; }
+.hand { position: relative; }
+.hand::before { content: "▼ 答えだと思うカードを選ぶ"; position: absolute; top: -8px; left: 50%; transform: translateX(-50%); font-size: 13px; line-height: 1; padding: 7px 14px; border-radius: 999px; background: rgba(42, 36, 56, .9); color: #fffaf0; white-space: nowrap; }
+.hand:has(.card[disabled])::before, .hand:has(.card.incident)::before { display: none; }
+@media (max-width: 1000px) { .hand::before { display: none; } }
+.railL .slot .lab { width: 82px; white-space: nowrap; }
+.hand { padding-top: 36px; }
+.hand::before { top: 6px; }

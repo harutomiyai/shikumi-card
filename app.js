@@ -142,7 +142,7 @@
     return '<button class="card px k-' + kind + (right ? ' right' : '') + (dim ? ' dim' : '') + (bad ? ' bad' : '') + '" type="button" data-act="opt" data-idx="' + idx + '" aria-pressed="' + on + '"' + (locked ? ' disabled' : '') + '>' +
       '<span class="band"><em>' + KIND[kind] + 'カード</em><i class="num" aria-hidden="true">' + (num ? idx + 1 : '') + '</i></span>' +
       '<span class="art" style="background:' + window.Icons.bg(kind) + '">' + window.Icons.svg(c.t, kind) + '</span>' +
-      '<b>' + esc(c.t) + '</b>' + (locked ? '<span class="note">' + esc(c.n) + '</span>' : '<span class="note" aria-hidden="true">&nbsp;</span>') + '</button>';
+      '<b>' + esc(c.t) + '</b>' + (locked ? '<span class="note">' + esc(c.n) + '</span>' : '') + '</button>';
   }
 
   // 場：ここに決まったカードが設計になる
@@ -383,7 +383,7 @@
   /* ---------- 操作 ---------- */
   function cntText(need) {
     var d = need - S.sel.length;
-    return d > 0 ? 'あと ' + d + '枚 選ぶ' : d === 0 ? 'OK！「これで決定」を押そう' : S.sel.length - need + '枚 多すぎます';
+    return d > 0 ? 'あと ' + d + '枚 選ぶ' : d === 0 ? 'OK！決定しよう' : S.sel.length - need + '枚 多すぎます';
   }
   function syncControls() {
     var btn = document.getElementById('decide'), cnt = document.getElementById('count');
