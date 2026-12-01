@@ -239,6 +239,7 @@
     else h = renderMemo();
     root.innerHTML = h;
     if (!anim) root.querySelectorAll('.view').forEach(function (v) { v.style.animation = 'none'; });
+    document.body.setAttribute('data-theme', S ? S.app.id : '');
     if (S) S.justAdded = [];
     var slot = document.getElementById('storeSlot');
     if (slot && S) slot.appendChild(S.scene.el);
