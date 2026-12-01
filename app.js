@@ -189,12 +189,12 @@
       '<ol class="steps3"><li><b>1</b><span>質問に答えて、<br>必要なカードを選ぶ</span></li><li><b>2</b><span>起きたトラブルを、<br>「巻き戻し」で直す</span></li><li><b>3</b><span>最後に、AIに頼む<br>メモが完成する</span></li></ol></div>' +
       '<div class="homestage"><div id="homeSlot"></div><div class="kinds" aria-hidden="true">';
     kinds.forEach(function (k) { h += '<span class="kd k-' + k[0] + '"><i></i><b>' + k[1] + '</b>' + k[2] + '</span>'; });
-    h += '</div></div></div><h2 class="sect">題材を選んで、はじめる<button class="link howbtn" type="button" data-act="how">？ あそびかたを見る</button></h2><div class="apps">';
+    h += '</div></div></div><h2 class="sect"><span>題材を選んで、はじめる</span><button class="link howbtn" type="button" data-act="how">？ あそびかたを見る</button><span class="sectnote">1人でも、みんなで相談しながらでも遊べます。</span></h2><div class="apps">';
     APPS.forEach(function (a) {
       h += '<button class="app a-' + a.id + '" type="button" data-act="start" data-id="' + a.id + '"><span class="aico">' + icon[a.id] + '</span>' +
         '<span class="atx"><b>' + esc(a.name) + '</b><span>' + esc(a.short) + '</span></span><em>あそぶ</em></button>';
     });
-    h += '</div><p class="foot">1人でも、みんなで相談しながらでも遊べます。</p></div>';
+    h += '</div></div>';
     return h;
   }
   function homeDemo() {

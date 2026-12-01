@@ -571,3 +571,42 @@ body.framed { overflow: hidden; height: 100vh; }
 .kd { white-space: nowrap; } .kd b { white-space: nowrap; }
 .kinds { gap: 6px; }
 .home .foot { margin-top: 0; } .home .app { margin-bottom: 4px; } .home .hero { padding-bottom: 0; }
+
+/* ==== 押せる物と、押せない物を見分けられるように ====
+   押せる＝濃い枠＋下の厚み＋色面（カード・ボタン・題材）。押せない＝枠なしの平らな面。 */
+.question.px, .cap.px, .table.px, .fb.px { border: 0; box-shadow: none; background: rgba(255, 250, 240, .9); }
+.fb.px.ok { border-left: 6px solid var(--green); box-shadow: none; }
+.fb.px.ng { border-left: 6px solid var(--red); box-shadow: none; }
+.steps3 li { border: 0; background: rgba(255, 250, 240, .55); flex-direction: row; align-items: center; gap: 12px; padding: 12px 14px; }
+.steps3 b { flex: none; }
+.kd { border: 0; background: rgba(255, 250, 240, .75); }
+
+/* 押せる物：副ボタン（リンクだった物）も濃い枠にする */
+.link { border: 2px solid #2a2438; background: #fffaf0; box-shadow: 0 3px 0 #2a2438; }
+.link:hover { background: #fff; box-shadow: 0 4px 0 #2a2438; }
+.link:active { transform: translateY(3px); box-shadow: 0 0 0 #2a2438; }
+
+/* 題材ボタン：下に「あそぶ」の大きな押す部分 */
+.app { grid-template-columns: 72px minmax(0, 1fr); grid-template-rows: auto auto; row-gap: 10px; padding: 12px 14px 14px; }
+.app .aico { width: 72px; height: 72px; grid-row: 1; }
+.app .atx { grid-row: 1; justify-content: center; }
+.app em { position: static; grid-column: 1 / -1; grid-row: 2; justify-self: stretch; text-align: center; font-size: 17px; padding: 10px 0 11px; border-radius: 12px; background: #2a2438; color: #fffaf0; box-shadow: 0 3px 0 rgba(42, 36, 56, .35); }
+.app em::after { content: "  ▶"; font-size: 13px; }
+.app:hover em { background: #e8590c; }
+
+/* ホームの余白：高さを3つに配って、上下を揃える */
+.sect { display: flex; align-items: center; gap: 12px; }
+.sectnote { margin-left: auto; font-size: 14px; letter-spacing: 0; }
+.framed .home { height: calc(768px - 76px); display: flex; flex-direction: column; justify-content: space-between; padding-bottom: 6px; }
+.framed .home .hero { flex: 1; min-height: 0; grid-template-columns: minmax(0, 1fr) 520px; }
+.home .eyebrow { margin-bottom: 14px; }
+.home h1 { font-size: 50px; margin-bottom: 10px; }
+.home .lede { margin-bottom: 18px; }
+.home .sect { margin: 10px 0 12px; }
+.home .apps { margin-bottom: 0; }
+.home .app { margin-bottom: 8px; }
+#homeSlot .store { max-height: 100%; }
+.homestage::before { width: 430px; top: 44%; }
+@media (max-width: 1000px) { .app { grid-template-columns: 60px minmax(0, 1fr); } .app .aico { width: 60px; height: 60px; } .sectnote { display: none; } .sect { flex-wrap: wrap; } }
+.framed .home { height: calc(768px - 92px); padding-bottom: 12px; }
+.replay { padding: 4px 18px; align-self: flex-start; }
