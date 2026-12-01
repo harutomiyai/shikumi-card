@@ -566,3 +566,8 @@ body.framed { overflow: hidden; height: 100vh; }
 .tbtn .btn.px { min-height: 44px; padding: 6px 22px; font-size: 16px; margin: 0; }
 .howbtn { margin-left: 12px; vertical-align: middle; min-height: 30px; padding: 2px 12px; }
 #how { font-size: 14px; }
+
+.kd { font-size: 12px; gap: 5px; } .kd b { font-size: 13px; margin-right: 2px; }
+.kd { white-space: nowrap; } .kd b { white-space: nowrap; }
+.kinds { gap: 6px; }
+.home .foot { margin-top: 0; } .home .app { margin-bottom: 4px; } .home .hero { padding-bottom: 0; }

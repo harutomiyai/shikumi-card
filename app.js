@@ -69,12 +69,13 @@
 
   /* ---------- あそびかた（チュートリアル） ---------- */
   var TUT = [
-    { sel: '.question', t: '① 質問を読む', d: 'ここに質問が出ます。「どのカードを置く？」と聞かれます。' },
+    { sel: null, t: 'このゲームは？', d: 'アプリが動くしくみを、お店にたとえて体験します。\nAIにアプリを作ってもらうとき、「何を、どう作るか」を正しく伝えるための練習です。' },
+    { sel: '.question', t: '① 質問を読む', d: 'ここに質問が出ます。\n例：「お客さんが買うとき、最初に置く画面は？」' },
     { sel: '.center', t: '② お店を見る', d: 'お店は、アプリの中身のたとえです。\n画面＝お客さんが触る券売機\n処理＝裏で働く店員さん\nデータ＝しまっておく棚' },
-    { sel: '.hand', t: '③ カードを選ぶ', d: '答えは、下のカードから選びます。押すと選べます。何枚選ぶかは、右に出ます。' },
-    { sel: '#decide', t: '④ 場に出す', d: '選んだら「場に出す」。合っていれば、お店が動いて、なぜ合っているかを見せてくれます。まちがえても、何度でも選び直せます。' },
-    { sel: '.railL', t: '⑤ 並んでいく', d: '合っていたカードは、ここに並びます。5問そろうと、アプリの設計が完成します。' },
-    { sel: null, t: '⑥ 最後に事件が起きる', d: '設計ができたら、「同時に買われた」などの事件が起きます。巻き戻しのカードで直せたら、設計メモができて完了です。' }
+    { sel: '.hand', t: '③ カードを選ぶ', d: '答えだと思うカードを、下から押して選びます。何枚選ぶかは、右に出ます。' },
+    { sel: '#decide', t: '④ 「これで決定」を押す', d: '合っていれば、お店が動いて、なぜ合っているかを見せてくれます。まちがえても、何度でも選び直せます。' },
+    { sel: '.railL', t: '⑤ 決まったカードがたまる', d: '合っていたカードは、ここにたまります。5つの質問に答えると、アプリの設計図が完成します。' },
+    { sel: null, t: '⑥ 最後にトラブルが起きる', d: 'たとえば、最後の1枚を2人が同時に買ってしまう。\n「巻き戻し」（失敗したら、はじめの状態に戻す仕組み）のカードで直します。\n直せたら、AIに頼むためのメモが完成します。' }
   ];
   var tutLayer = null;
   function tutClose() {
@@ -143,11 +144,11 @@
       '<b>' + esc(c.t) + '</b><span class="note">' + esc(c.n) + '</span></button>';
   }
 
-  // 場：ここに並べたカードが設計になる
+  // 場：ここに決まったカードが設計になる
   function tableHtml() {
     var wrapping = S.view === 'wrap' && !S.wrapDone;
     var showTx = S.wrapDone || S.view === 'fail' || S.view === 'memo';
-    var h = '<section class="table px" aria-label="場"><p class="tlab">並べたカード</p><div class="slots">';
+    var h = '<section class="table px" aria-label="場"><p class="tlab">決まったカード</p><div class="slots">';
     steps().forEach(function (st, i) {
       var chips = '';
       S.lane.forEach(function (c, k) {
@@ -168,7 +169,7 @@
 
   function incidentCard() {
     var x = S.app.incident;
-    return '<div class="card px incident"><span class="band"><em>事件カード</em></span><span class="art" style="background:' + window.Icons.bg('inc') + '">' + window.Icons.svg('bolt', 'inc') + '</span><b>' + esc(x.t) + '</b><span class="note">' + esc(x.n) + '</span></div>';
+    return '<div class="card px incident"><span class="band"><em>トラブルカード</em></span><span class="art" style="background:' + window.Icons.bg('inc') + '">' + window.Icons.svg('bolt', 'inc') + '</span><b>' + esc(x.t) + '</b><span class="note">' + esc(x.n) + '</span></div>';
   }
 
   function fbHtml(ok, title, items) {
@@ -179,21 +180,21 @@
   /* ---------- 画面 ---------- */
   var homeScene = null, demoTimer = 0;
   function renderHome() {
-    var kinds = [['screen', '画面', '見る・押すもの'], ['data', 'データ', '保存しておく情報'], ['proc', '処理', '裏で動く計算'], ['inc', '事件', 'うまくいかない場面']];
+    var kinds = [['screen', '画面', '触る所'], ['data', 'データ', 'しまう所'], ['proc', '処理', '裏の作業'], ['inc', 'トラブル', '失敗']];
     var icon = { ticket: window.Icons.svg('購入画面', 'screen'), cart: window.Icons.svg('残り枚数', 'data'), booking: window.Icons.svg('人数 × 値段', 'proc') };
     var h = '<div class="view home"><div class="hero"><div class="hl-col">' +
-      '<span class="eyebrow">AI時代の設計ゲーム ・ 1題材15分</span>' +
-      '<h1><span class="mk">AI</span>に頼む前に、<br><span class="hot">しくみ</span>をカードで決める</h1>' +
-      '<p class="lede">アプリの設計を、カードを並べて体験する。コードは読めなくていい。</p>' +
-      '<ol class="steps3"><li><b>1</b><span>質問に答えて<br>カードを並べる</span></li><li><b>2</b><span>事件が起きたら<br>巻き戻しで直す</span></li><li><b>3</b><span>最後に<br>設計メモを書く</span></li></ol></div>' +
+      '<span class="eyebrow">AIにアプリを作らせる前の練習 ・ 1題材15分</span>' +
+      '<h1>アプリの<span class="hot">中身</span>を、<br>カードで組み立てよう</h1>' +
+      '<p class="lede">身近なアプリの裏側を、お店にたとえて体験。知識はいりません。</p>' +
+      '<ol class="steps3"><li><b>1</b><span>質問に答えて、<br>必要なカードを選ぶ</span></li><li><b>2</b><span>起きたトラブルを、<br>「巻き戻し」で直す</span></li><li><b>3</b><span>最後に、AIに頼む<br>メモが完成する</span></li></ol></div>' +
       '<div class="homestage"><div id="homeSlot"></div><div class="kinds" aria-hidden="true">';
-    kinds.forEach(function (k) { h += '<span class="kd k-' + k[0] + '"><i></i><b>' + k[1] + '</b></span>'; });
+    kinds.forEach(function (k) { h += '<span class="kd k-' + k[0] + '"><i></i><b>' + k[1] + '</b>' + k[2] + '</span>'; });
     h += '</div></div></div><h2 class="sect">題材を選んで、はじめる<button class="link howbtn" type="button" data-act="how">？ あそびかたを見る</button></h2><div class="apps">';
     APPS.forEach(function (a) {
       h += '<button class="app a-' + a.id + '" type="button" data-act="start" data-id="' + a.id + '"><span class="aico">' + icon[a.id] + '</span>' +
         '<span class="atx"><b>' + esc(a.name) + '</b><span>' + esc(a.short) + '</span></span><em>あそぶ</em></button>';
     });
-    h += '</div><p class="foot">4人のチームなら、画面を囲んで相談しながら。順番・点数・枚数は画面が数えます。</p></div>';
+    h += '</div><p class="foot">1人でも、みんなで相談しながらでも遊べます。</p></div>';
     return h;
   }
   function homeDemo() {
@@ -216,13 +217,13 @@
     var need = st.cards.filter(function (c) { return c.ok; }).length;
     var h = gameOpen(st.q);
     if (!S.done) {
-      h += '<div class="actions"><button class="btn px" type="button" data-act="decide" id="decide"' + (S.sel.length === need ? '' : ' disabled') + '>場に出す</button>' +
+      h += '<div class="actions"><button class="btn px" type="button" data-act="decide" id="decide"' + (S.sel.length === need ? '' : ' disabled') + '>これで決定</button>' +
         '<span class="count" id="count">' + need + '枚選ぶ（いま ' + S.sel.length + '枚）</span>' +
         '<button class="link" type="button" data-act="hint">ヒント</button></div>';
       if (S.showHint) h += '<p class="hintline">ヒント：' + esc(st.hint) + '</p>';
     }
     if (S.fb) h += S.fb;
-    if (S.done) h += '<div class="actions"><button class="btn px" type="button" data-act="next">' + (S.i === steps().length - 1 ? '事件が起きた' : '次の質問へ') + '</button></div>';
+    if (S.done) h += '<div class="actions"><button class="btn px" type="button" data-act="next">' + (S.i === steps().length - 1 ? 'トラブルが起きた' : '次の質問へ') + '</button></div>';
     h += '</aside></div><div class="hand">';
     cards.forEach(function (c, idx) { h += cardHtml(c, idx, st.kind, S.sel.indexOf(idx) >= 0, S.done, S.bad.indexOf(idx) >= 0, true); });
     return h + '</div></div>';
@@ -232,7 +233,7 @@
     var x = S.app.incident;
     var h = gameOpen(x.wrapQ);
     if (!S.wrapDone) {
-      h += '<p class="tip">「並べたカード」を押して選ぶ。</p><div class="actions"><button class="btn px red" type="button" data-act="wrapdecide" id="decide"' + (S.wrapSel.length ? '' : ' disabled') + '>巻き戻しカードで囲む</button>' +
+      h += '<p class="tip">「決まったカード」を押して選ぶ。</p><div class="actions"><button class="btn px red" type="button" data-act="wrapdecide" id="decide"' + (S.wrapSel.length ? '' : ' disabled') + '>巻き戻しカードで囲む</button>' +
         '<span class="count" id="count">いま ' + S.wrapSel.length + '枚</span>' +
         '<button class="link" type="button" data-act="hint">ヒント</button></div>';
       if (S.showHint) h += '<p class="hintline">ヒント：' + esc(x.wrapHint) + '</p>';
@@ -247,7 +248,7 @@
     var h = gameOpen(x.failQ);
     if (!S.failDone) h += '<div class="actions"><button class="btn px" type="button" data-act="faildecide" id="decide"' + (S.failSel === null ? ' disabled' : '') + '>これに決める</button></div>';
     if (S.fb) h += S.fb;
-    if (S.failDone) h += '<div class="actions"><button class="btn px" type="button" data-act="tomemo">設計メモを書く</button></div>';
+    if (S.failDone) h += '<div class="actions"><button class="btn px" type="button" data-act="tomemo">AIに渡すメモを書く</button></div>';
     h += '</aside></div><div class="hand wide">';
     S.failOrder.forEach(function (o, idx) {
       var on = S.failSel === idx, right = S.failDone && o.ok, dim = S.failDone && !o.ok;
@@ -257,7 +258,7 @@
     return h + '</div></div>';
   }
 
-  /* ---------- 設計メモ ---------- */
+  /* ---------- AIに渡すメモ ---------- */
   function memoParts() {
     var p = { screen: [], data: [], proc: [], fail: [] };
     S.lane.forEach(function (c) { p[c.kind].push(c.m); });
@@ -280,14 +281,14 @@
     function sec(cls, name, arr) {
       return '<section><h3><i class="sq k-' + cls + '"></i>' + name + '</h3>' + arr.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + '</section>';
     }
-    return '<div class="view memo-view"><h2 class="question px" tabindex="-1" data-focus>' + esc(a.name) + 'の設計メモ</h2>' +
+    return '<div class="view memo-view"><h2 class="question px" tabindex="-1" data-focus>' + esc(a.name) + 'のAIに渡すメモ</h2>' +
       '<div class="mcols"><div class="mcol">' +
       '<div class="sheet px">' + sec('screen', '画面', p.screen) + sec('data', 'データ', p.data) + sec('proc', '処理', p.proc) + sec('inc', '失敗時', p.fail) + '</div>' +
       '<p class="stat">最初の答えが合っていたのは、' + firsts.length + '問のうち ' + good + '問。</p>' +
       '<h3 class="lab2">今回さわった、システムの仕組み</h3><ul class="learn">' + a.learn.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>' +
       '<div class="mcol"><div class="versus"><div><h3>ぼんやり頼むと</h3><p class="say">「いい感じの' + esc(a.name) + 'を作って」</p>' +
       '<p class="sm">AIが決められず、勝手に決める。</p><ul>' + a.vague.map(function (q) { return '<li>' + esc(q) + '</li>'; }).join('') + '</ul></div>' +
-      '<div><h3>設計メモを渡すと</h3><p class="say">上のことが、先に決まっている</p><p class="sm">AIは迷わず作れる。直すのは、決めたところだけ。</p></div></div>' +
+      '<div><h3>AIに渡すメモを渡すと</h3><p class="say">上のことが、先に決まっている</p><p class="sm">AIは迷わず作れる。直すのは、決めたところだけ。</p></div></div>' +
       '<h3 class="lab2">AIへの一言（自分の言葉で）</h3>' +
       '<textarea class="px" id="note" placeholder="例：スマホで見やすくしてください" aria-label="AIへの一言">' + esc(S.note) + '</textarea>' +
       '<div class="actions"><button class="btn px" type="button" data-act="copy" id="copybtn">AIに渡す文をコピー</button>' +
