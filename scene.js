@@ -115,11 +115,10 @@
       '<div class="kscr px" style="' + pc(1.7, 4.2, 3.1) + '"></div>' +
       '<div class="plate" style="' + pc(6.45, 1.2, 0.2) + '"></div>' +
       '<div class="book px" style="' + pc(7.05, 3.4, 1.05) + '"><b>' + T.ledgerTitle + '</b><div class="lines"></div></div>' +
-      '<div class="bubs"></div><div class="packet"></div><div class="banner"></div></div></div>' +
-      '<div class="cap px"><p></p></div>' +
-      '<button class="link replay" type="button" data-act="replay">もう一度見る</button>';
-    this.el = root;
-    this.$ = function (s) { return root.querySelector(s); };
+      '<div class="bubs"></div><div class="packet"></div><div class="banner"></div></div></div>';
+    var capRoot = el('capbox', '<div class="cap px"><p></p></div><button class="link replay" type="button" data-act="replay">もう一度見る</button>');
+    this.el = root; this.capEl = capRoot;
+    this.$ = function (s) { return root.querySelector(s) || capRoot.querySelector(s); };
     this.bubs = {};
     this.apply({ A: 'door', B: 'none', screen: ['', '', ''], stock: T.stock0, ledger: [], hl: [], cap: '' }, true);
   }

@@ -272,3 +272,139 @@ textarea.px { background: var(--win); color: var(--text); outline-color: var(--t
   .stage { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .stage .left { position: static; }
 }
+
+
+/* ---- ブロックのような、厚みのある部品（立体のお店に合わせる） ---- */
+.px { clip-path: none; background: var(--face); border: 3px solid var(--edge); border-radius: 14px; box-shadow: 0 6px 0 var(--edge); }
+.px::before { display: none; }
+.question, .cap, .fb, .table, .sheet, .prompt, .rules, .app { margin-bottom: 14px; }
+.question { margin-bottom: 22px; }
+.card { padding: 0; border-radius: 16px; min-height: 0; }
+.card .band { height: 32px; font-size: 14px; border-bottom: 3px solid rgba(42, 36, 56, .85); }
+.card .art { display: block; height: auto; padding: 4px 0 0; border-bottom: 3px solid var(--edge); }
+.card .art .ico { display: block; width: 100%; height: auto; }
+.card b { padding: 12px 14px 0; font-size: 20px; }
+.card .note { padding: 4px 14px 14px; }
+button.card:hover:not([disabled]) { transform: translateY(-4px); box-shadow: 0 10px 0 var(--edge); }
+button.card:active:not([disabled]) { transform: translateY(2px); box-shadow: 0 3px 0 var(--edge); }
+button.card[aria-pressed="true"] { transform: translateY(-8px); box-shadow: 0 14px 0 var(--edge); }
+button.card.right { box-shadow: 0 6px 0 var(--edge); }
+.card.incident .art { border-bottom-color: var(--edge); }
+.btn.px { border-radius: 14px; box-shadow: 0 6px 0 #2a2438; transition: transform .12s var(--ease), box-shadow .12s var(--ease); margin-bottom: 6px; }
+.btn.px:hover:not([disabled]) { transform: translateY(-2px); box-shadow: 0 8px 0 #2a2438; }
+.btn.px:active:not([disabled]) { transform: translateY(5px); box-shadow: 0 1px 0 #2a2438; }
+.btn.px[disabled] { box-shadow: 0 6px 0 #9a93a6; border-color: #9a93a6; }
+.btn.px.ghost { box-shadow: 0 6px 0 #2a2438; }
+.chip { border-radius: 8px; box-shadow: 0 3px 0 rgba(42, 36, 56, .35); }
+.slot { border-radius: 12px; }
+.tag { border-radius: 8px; box-shadow: 0 .6cqw 0 #2a2438; }
+.plate { border-radius: 6px; }
+.banner { border-radius: 12px; box-shadow: 0 .8cqw 0 #2a2438; }
+.packet { border-radius: 8px; box-shadow: 0 .5cqw 0 #2a2438; }
+.hintline { border-radius: 10px; border-left-width: 6px; }
+textarea.px { outline: none; border: 3px solid var(--text); border-radius: 14px; box-shadow: 0 6px 0 var(--text); }
+textarea.px:focus { border-color: var(--yellow); box-shadow: 0 6px 0 var(--yellow); }
+.versus > div { border-radius: 14px; }
+.logo i { border-radius: 4px; }
+.fan .card { box-shadow: 0 8px 0 var(--edge); }
+@media (max-width: 860px) { .card .art { padding-top: 2px; } }
+.card .art { display: flex; justify-content: center; align-items: center; height: 112px; padding: 4px 0 0; }
+.card .art .ico { width: auto; height: 100%; }
+.fan .card .art { height: 96px; }
+main, .top { max-width: 1240px; }
+.hand { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+@media (max-width: 860px) { .card .art { height: 92px; } .hand, .hand.wide { grid-template-columns: 1fr 1fr; } .hand.wide { grid-template-columns: 1fr; } }
+
+/* ---- 1画面のゲーム配置：上にお店と質問、下にカードを横一列 ---- */
+.hand { display: flex; gap: 14px; justify-content: center; align-items: flex-end; padding: 20px 6px 14px; margin: 0; overflow-x: auto; overflow-y: hidden; }
+.hand .card { flex: 0 0 206px; width: 206px; min-height: 0; }
+.hand.wide .card { flex-basis: 270px; width: 270px; }
+.hand .card.incident { flex-basis: 380px; width: 380px; }
+.card .band { height: 26px; font-size: 12.5px; }
+.card .art { height: 74px; padding-top: 2px; }
+.card b { font-size: 17px; padding: 8px 12px 0; line-height: 1.35; }
+.card .note { font-size: 12.5px; padding: 2px 12px 10px; line-height: 1.45; }
+.card.k-neutral b { padding-bottom: 12px; font-size: 16px; }
+.fan .card .art { height: 84px; }
+.fan .card b { font-size: 16px; }
+
+.side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.side .question { margin: 0; font-size: 21px; padding: 10px 16px; max-width: none; }
+.side .table { margin: 0; padding: 8px 12px 10px; }
+.side .slot { min-height: 58px; }
+.side .legend { margin-top: 6px; font-size: 12.5px; }
+#capSlot .cap { margin: 0; min-height: 0; padding: 8px 14px; font-size: 15px; }
+#capSlot .replay { min-height: 32px; padding: 2px 0; }
+.side .fb { margin: 0; padding: 10px 16px; max-width: none; }
+.side .fb .lead { font-size: 17px; margin-bottom: 2px; }
+.side .fb li { font-size: 14.5px; margin-bottom: 3px; line-height: 1.65; }
+.side .actions { margin: 0; }
+.side .tip, .side .hintline { margin: 0; }
+.store { aspect-ratio: 500 / 400; }
+
+@media (min-width: 1001px) and (min-height: 560px) {
+  main { padding: 6px 24px 8px; }
+  .game { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 8px; height: calc(100dvh - 72px); }
+  .stage { min-height: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 24px; align-items: stretch; }
+  .stage .left { position: static; min-height: 0; height: 100%; display: flex; align-items: center; }
+  #storeSlot, #storeSlot .scene { height: 100%; }
+  #storeSlot .store { height: 100%; width: auto; }
+  .side { min-height: 0; overflow-y: auto; padding: 2px 10px 14px 2px; }
+}
+@media (max-width: 1000px), (max-height: 559px) {
+  .game, .stage { display: block; }
+  .stage .left { margin-bottom: 12px; position: static; }
+  #storeSlot .store { width: 100%; }
+  .hand { justify-content: flex-start; scroll-snap-type: x proximity; margin-top: 8px; }
+  .hand .card { scroll-snap-align: center; }
+}
+
+/* ホーム：1画面に収める */
+.hero { padding: 6px 0 22px; }
+h1 { font-size: 40px; margin-bottom: 10px; }
+.lede { margin-bottom: 16px; }
+.rules { padding: 10px 22px; }
+.rules li { padding: 5px 0; }
+.apps { grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.app { grid-template-columns: 1fr; gap: 2px; padding: 16px 20px; min-height: 0; }
+.app em { justify-self: start; margin-top: 4px; }
+.foot { margin-top: 12px; }
+@media (max-width: 860px) { .apps { grid-template-columns: 1fr; } h1 { font-size: 28px; } }
+
+/* 設計メモ：2列で、スクロールを減らす */
+.memo-view { max-width: none; }
+.memo-view .question { margin-bottom: 18px; }
+.mcols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+.sheet { margin: 0 0 14px; padding: 4px 20px; }
+.sheet section { padding: 8px 0; }
+.versus { margin-bottom: 4px; border: 0; }
+.prompt { max-height: 150px; }
+.lab2 { margin: 12px 0 6px; }
+.memo-view .actions { margin: 4px 0 14px; }
+@media (max-width: 860px) { .mcols { grid-template-columns: 1fr; } }
+@media (min-width: 1001px) and (min-height: 560px) {
+  .game { height: calc(100dvh - 86px); }
+  .stage { grid-template-columns: auto minmax(460px, 1fr); }
+  #storeSlot .store { height: min(100%, 520px); }
+  .stage .left { align-items: flex-start; }
+}
+
+/* さらに詰める */
+.side .chip { font-size: 13px; padding: 2px 7px; line-height: 1.4; border-radius: 7px; box-shadow: 0 2px 0 rgba(42, 36, 56, .35); }
+.side .slot { min-height: 50px; padding: 5px; gap: 3px; }
+.side .slot .lab { font-size: 12px; }
+.side .tlab { margin-bottom: 4px; }
+.side .table { padding: 6px 12px 8px; }
+.side { gap: 10px; }
+.memo-view .sheet section { padding: 5px 0; }
+.memo-view .sheet { padding: 2px 20px; font-size: 15px; }
+.memo-view .sheet p { line-height: 1.6; }
+.memo-view .question { margin-bottom: 14px; font-size: 22px; padding: 10px 18px; }
+.memo-view .versus ul { font-size: 14px; margin: 2px 0 0; }
+.memo-view .versus > div { padding: 12px 16px; }
+.memo-view textarea.px { min-height: 58px; }
+.memo-view .prompt { max-height: 110px; padding: 10px 14px; font-size: 13px; line-height: 1.6; }
+.memo-view .learn { columns: 2; font-size: 14px; margin: 0; }
+.memo-view .lab2 { margin: 8px 0 4px; }
+.memo-view .stat { margin: 6px 0 0; }
+.memo-view .actions .btn { min-height: 46px; padding: 0 20px; font-size: 16px; }
