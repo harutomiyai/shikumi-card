@@ -123,6 +123,7 @@
     this.apply({ A: 'door', B: 'none', screen: ['', '', ''], stock: T.stock0, ledger: [], hl: [], cap: '' }, true);
   }
 
+  Scene.prototype.snd = function (n) { if (!this.silent && window.Sfx) window.Sfx.play(n); };
   Scene.prototype.cancel = function () { this.token++; };
 
   Scene.prototype.drawPeople = function () {
@@ -219,26 +220,26 @@
         if (c.B) jobs.push(self.walk('B', c.B, tk));
         await Promise.all(jobs); ms = 150;
       }
-      else if (c.press) { var kp = self.$('.kscr'); kp.classList.add('press'); setTimeout(function () { kp.classList.remove('press'); }, 450); ms = 700; }
+      else if (c.press) { self.snd('press'); var kp = self.$('.kscr'); kp.classList.add('press'); setTimeout(function () { kp.classList.remove('press'); }, 450); ms = 700; }
       else if (c.screen) { self.setScreen(c.screen); ms = 500; }
-      else if (c.bub) { self.bubble(c.bub, c.t); ms = 1000; }
+      else if (c.bub) { self.snd('blip'); self.bubble(c.bub, c.t); ms = 1000; }
       else if (c.send) {
-        var pk = self.$('.packet'), a = PKT[c.send[0]], b = PKT[c.send[1]];
+        self.snd('send'); var pk = self.$('.packet'), a = PKT[c.send[0]], b = PKT[c.send[1]];
         pk.textContent = c.t; pk.className = 'packet nomove'; pk.style.cssText = pc(a[0], a[1], a[2]);
         void pk.offsetWidth; pk.className = 'packet on'; pk.style.cssText = pc(b[0], b[1], b[2]);
         ms = 1200;
       }
-      else if (c.stock !== undefined) { self.setStock(c.stock); ms = 700; }
-      else if (c.ledger) { self.setLedger(c.ledger); ms = 800; }
-      else if (c.rm) { self.setLedger(self.ledger.slice(0, -1)); ms = 800; }
+      else if (c.stock !== undefined) { self.snd('pop'); self.setStock(c.stock); ms = 700; }
+      else if (c.ledger) { self.snd('write'); self.setLedger(c.ledger); ms = 800; }
+      else if (c.rm) { self.snd('undo'); self.setLedger(self.ledger.slice(0, -1)); ms = 800; }
       else if (c.flash) {
-        var pz = self.$('.patch[data-hl="' + c.flash + '"]');
+        self.snd(c.c === 'red' ? 'ng' : 'ok'); var pz = self.$('.patch[data-hl="' + c.flash + '"]');
         var poly0 = pz.querySelector('polygon'), col = c.c === 'red' ? '#d03a3a' : '#14894e';
         pz.style.display = 'block'; poly0.setAttribute('fill', c.c === 'red' ? 'rgba(208,58,58,.35)' : 'rgba(20,137,78,.3)'); poly0.setAttribute('stroke', col);
         (function (z, pp) { setTimeout(function () { pp.setAttribute('fill', 'rgba(255,210,63,.4)'); pp.setAttribute('stroke', '#e8590c'); }, 800); })(pz, poly0);
         ms = 600;
       }
-      else if (c.banner) { var bn = self.$('.banner'); bn.textContent = c.banner; bn.className = 'banner on ' + (c.c || ''); ms = 1500; }
+      else if (c.banner) { self.snd(c.c === 'red' ? 'bad' : 'good'); var bn = self.$('.banner'); bn.textContent = c.banner; bn.className = 'banner on ' + (c.c || ''); ms = 1500; }
       else if (c.cap) { self.setCap(c.cap); ms = 300; }
       await sleep(ms);
       if (c.send && tk === this.token) self.$('.packet').className = 'packet';

@@ -816,3 +816,12 @@ textarea.px { box-shadow: none; }
 .railL .table { padding: 6px 10px 8px; }
 .railL .slot .lab { flex-basis: 56px; width: 56px; }
 .railL .slot .chip { padding: 2px 6px; }
+
+
+/* ホームを減らす：題字・お店・題材の3つだけ */
+.home h1 { font-size: 56px; margin-bottom: 18px; }
+.home .lede { font-size: 20px; line-height: 1.8; margin-bottom: 0; }
+.home .sect { margin: 0 0 12px; }
+.framed .home .hero { grid-template-columns: minmax(0, 1fr) 560px; }
+.homestage::before { width: 480px; }
+#snd { min-width: 96px; justify-content: center; }

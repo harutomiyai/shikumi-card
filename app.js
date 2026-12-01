@@ -117,6 +117,10 @@
     setTimeout(function () { tutShow(0); }, 150);
   }
   document.getElementById('how').addEventListener('click', tutStart);
+  var sndBtn = document.getElementById('snd');
+  function drawSnd() { sndBtn.textContent = window.Sfx.isOn() ? '音：あり' : '音：なし'; sndBtn.setAttribute('aria-pressed', window.Sfx.isOn()); }
+  sndBtn.addEventListener('click', function () { window.Sfx.set(!window.Sfx.isOn()); drawSnd(); });
+  drawSnd();
   var tutSeen = false; try { tutSeen = !!localStorage.getItem('shikumi-tut'); } catch (e) {}
 
   function go(focus) {
@@ -175,6 +179,7 @@
   }
 
   function fbHtml(ok, title, items) {
+    if (window.Sfx) window.Sfx.play(ok ? 'ok' : 'ng');
     return '<div class="fb px ' + (ok ? 'ok' : 'ng') + '" role="status"><p class="lead">▶ ' + esc(title) + '</p><ul>' +
       items.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul></div>';
   }
@@ -182,22 +187,17 @@
   /* ---------- 画面 ---------- */
   var homeScene = null, demoTimer = 0;
   function renderHome() {
-    var kinds = [['screen', '画面', '触る所'], ['data', 'データ', 'しまう所'], ['proc', '処理', '裏の作業'], ['inc', 'トラブル', '失敗']];
     var icon = { ticket: window.Icons.svg('購入画面', 'screen'), cart: window.Icons.svg('残り枚数', 'data'), booking: window.Icons.svg('人数 × 値段', 'proc') };
     var h = '<div class="view home"><div class="hero"><div class="hl-col">' +
-      '<span class="eyebrow">AIにアプリを作らせる前の練習 ・ 1題材15分</span>' +
       '<h1>アプリの<span class="hot">中身</span>を、<br>カードで組み立てよう</h1>' +
-      '<p class="lede">身近なアプリの裏側を、お店にたとえて体験。知識はいりません。</p>' +
-      '<ol class="steps3"><li><b>1</b><span>質問に答えて、<br>必要なカードを選ぶ</span></li><li><b>2</b><span>起きたトラブルを、<br>「巻き戻し」で直す</span></li><li><b>3</b><span>最後に、AIに頼む<br>メモが完成する</span></li></ol></div>' +
-      '<div class="homestage"><div id="homeSlot"></div><div class="kinds" aria-hidden="true">';
-    kinds.forEach(function (k) { h += '<span class="kd k-' + k[0] + '"><i></i><b>' + k[1] + '</b>' + k[2] + '</span>'; });
-    h += '</div></div></div><h2 class="sect"><span>題材を選んで、はじめる</span><button class="link howbtn" type="button" data-act="how">？ あそびかたを見る</button><span class="sectnote">1人でも、みんなで相談しながらでも遊べます。</span></h2><div class="apps">';
+      '<p class="lede">身近なアプリの裏側を、お店にたとえて体験。<br>知識はいりません。</p></div>' +
+      '<div class="homestage"><div id="homeSlot"></div></div></div>' +
+      '<h2 class="sect">題材を選んで、はじめる</h2><div class="apps">';
     APPS.forEach(function (a) {
       h += '<button class="app a-' + a.id + '" type="button" data-act="start" data-id="' + a.id + '"><span class="aico">' + icon[a.id] + '</span>' +
         '<span class="atx"><b>' + esc(a.name) + '</b><span>' + esc(a.short) + '</span></span><em>あそぶ</em></button>';
     });
-    h += '</div></div>';
-    return h;
+    return h + '</div></div>';
   }
   function homeDemo() {
     clearTimeout(demoTimer);
@@ -324,7 +324,7 @@
     if (cs && S) cs.appendChild(S.scene.capEl);
     var hs = document.getElementById('homeSlot');
     if (hs && !S) {
-      if (!homeScene) { homeScene = new window.Scene(APPS[0]); }
+      if (!homeScene) { homeScene = new window.Scene(APPS[0]); homeScene.silent = true; }
       homeScene.cancel(); homeScene.prepare('step', 0);
       hs.appendChild(homeScene.el);
       clearTimeout(demoTimer); demoTimer = setTimeout(homeDemo, 1200);
@@ -426,6 +426,8 @@
   }
 
   root.addEventListener('click', function (e) {
+    var tt = e.target.closest && e.target.closest('[data-act]');
+    if (tt && window.Sfx) { var aa = tt.getAttribute('data-act'); if (aa === 'opt') window.Sfx.play(tt.getAttribute('aria-pressed') === 'true' ? 'deselect' : 'select'); else if (aa === 'failopt') window.Sfx.play('select'); else if (aa === 'start') window.Sfx.play('start'); else if (aa === 'lanepick') window.Sfx.play('select'); else if (aa === 'tomemo') window.Sfx.play('fanfare'); else if (aa === 'tofail') window.Sfx.play('alarm'); else if (aa !== 'decide' && aa !== 'wrapdecide' && aa !== 'faildecide') window.Sfx.play('tap'); }
     var t = e.target.closest('[data-act]');
     if (!t) return;
     var act = t.getAttribute('data-act'), idx = parseInt(t.getAttribute('data-idx'), 10);
