@@ -610,3 +610,28 @@ body.framed { overflow: hidden; height: 100vh; }
 @media (max-width: 1000px) { .app { grid-template-columns: 60px minmax(0, 1fr); } .app .aico { width: 60px; height: 60px; } .sectnote { display: none; } .sect { flex-wrap: wrap; } }
 .framed .home { height: calc(768px - 92px); padding-bottom: 12px; }
 .replay { padding: 4px 18px; align-self: flex-start; }
+
+
+/* ==== 教材としての見直し：いま何を聞かれているか／お店のどこの話か／あと何をすればいいか ==== */
+.question.px { display: flex; align-items: center; gap: 14px; }
+.qchip { flex: none; font-size: 14px; line-height: 1; padding: 8px 14px; border-radius: 999px; background: var(--c, #2a2438); color: #fff; box-shadow: 0 3px 0 rgba(42, 36, 56, .3); }
+.qtx { flex: 1; min-width: 0; }
+.qneed { flex: none; font-size: 15px; line-height: 1; padding: 8px 14px; border-radius: 10px; background: #2a2438; color: #fffaf0; }
+.hud { gap: 12px; }
+#phase { display: flex; gap: 6px; }
+.seg { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; line-height: 1; padding: 8px 14px; border-radius: 999px; color: #6a6378; background: rgba(255, 250, 240, .5); }
+.seg.on { background: #2a2438; color: #fffaf0; }
+.dots { display: inline-flex; gap: 4px; }
+.dots i { width: 9px; height: 9px; border-radius: 50%; background: rgba(42, 36, 56, .28); }
+.seg.on .dots i { background: rgba(255, 250, 240, .35); }
+.dots i.done { background: #5be08f; }
+.dots i.cur { background: #ffc23a; box-shadow: 0 0 0 2px rgba(255, 194, 58, .45); }
+.tlab { display: flex; justify-content: space-between; font-size: 14px; color: #2a2438; margin-bottom: 8px; }
+.tlab b { color: #e8590c; font-weight: 400; }
+.railL .slot .lab { width: 64px; }
+.slot .ph { font-size: 12px; color: #e8590c; }
+.patch { animation: patchpulse 1.3s ease-in-out infinite; }
+@keyframes patchpulse { 50% { opacity: .3; } }
+#capSlot .cap.px::before { display: block; position: static; inset: auto; content: "お店のようす"; background: none; font-size: 11px; line-height: 1; color: #e8590c; margin-bottom: 4px; clip-path: none; }
+.count { font-size: 15px; color: #2a2438; background: rgba(255, 250, 240, .75); padding: 6px 12px; border-radius: 10px; }
+.count.ok { background: #5be08f; color: #0f3d24; }

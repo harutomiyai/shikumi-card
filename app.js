@@ -129,10 +129,11 @@
   }
 
   function drawPhase() {
-    if (!S) { phase.textContent = ''; resetBtn.hidden = true; return; }
+    if (!S) { phase.innerHTML = ''; resetBtn.hidden = true; return; }
     resetBtn.hidden = false;
-    var turn = S.view === 'step' ? S.i + 1 : S.view === 'wrap' ? steps().length + 1 : S.view === 'fail' ? steps().length + 2 : steps().length + 3;
-    phase.textContent = 'ターン ' + turn + ' / ' + (steps().length + 3);
+    var seg = S.view === 'step' ? 0 : (S.view === 'wrap' || S.view === 'fail') ? 1 : 2, dots = '';
+    steps().forEach(function (_, k) { dots += '<i class="' + (S.view !== 'step' || k < S.i || (k === S.i && S.done) ? 'done' : k === S.i ? 'cur' : '') + '"></i>'; });
+    phase.innerHTML = '<span class="seg' + (seg === 0 ? ' on' : '') + '">① 質問<span class="dots">' + dots + '</span></span><span class="seg' + (seg === 1 ? ' on' : '') + '">② トラブル</span><span class="seg' + (seg === 2 ? ' on' : '') + '">③ メモ</span>';
   }
 
   /* ---------- 部品 ---------- */
@@ -148,7 +149,7 @@
   function tableHtml() {
     var wrapping = S.view === 'wrap' && !S.wrapDone;
     var showTx = S.wrapDone || S.view === 'fail' || S.view === 'memo';
-    var h = '<section class="table px" aria-label="場"><p class="tlab">決まったカード</p><div class="slots">';
+    var h = '<section class="table px" aria-label="場"><p class="tlab">あなたの設計図　<b>' + steps().filter(function (_, i) { return S.lane.some(function (c) { return c.s === i; }); }).length + '/' + steps().length + '</b></p><div class="slots">';
     steps().forEach(function (st, i) {
       var chips = '';
       S.lane.forEach(function (c, k) {
@@ -160,7 +161,7 @@
         } else chips += '<div class="' + cls + '">' + esc(c.t) + '</div>';
       });
       var cur = S.view === 'step' && S.i === i && !S.done;
-      h += '<div class="slot k-' + st.kind + (chips ? ' filled' : '') + (cur ? ' cur' : '') + '"><span class="lab">' + KIND[st.kind] + '</span>' + chips + '</div>';
+      h += '<div class="slot k-' + st.kind + (chips ? ' filled' : '') + (cur ? ' cur' : '') + '"><span class="lab">' + (i + 1) + '　' + KIND[st.kind] + '</span>' + chips + (!chips && cur ? '<span class="ph">← いま ここを決める</span>' : '') + '</div>';
     });
     h += '</div>';
     if (showTx) h += '<p class="legend"><i></i>赤い枠は、巻き戻しカードで囲んだカード。どちらかが失敗したら、全部取り消す。</p>';
@@ -206,8 +207,8 @@
     }, function () { demoTimer = setTimeout(homeDemo, 2800); });
   }
 
-  function gameOpen(q) {
-    return '<div class="view game"><h2 class="question px" tabindex="-1" data-focus>' + esc(q) + '</h2>' +
+  function gameOpen(q, chip, kind, need) {
+    return '<div class="view game"><h2 class="question px" tabindex="-1" data-focus><span class="qchip k-' + kind + '">' + esc(chip) + '</span><span class="qtx">' + esc(q) + '</span>' + (need ? '<span class="qneed">' + esc(need) + '</span>' : '') + '</h2>' +
       '<div class="stage"><aside class="rail railL">' + tableHtml() + '</aside><div class="center"><div id="storeSlot"></div></div>' +
       '<aside class="rail railR"><div id="capSlot"></div>';
   }
@@ -215,10 +216,10 @@
   function renderStep() {
     var st = steps()[S.i], cards = S.order[S.i];
     var need = st.cards.filter(function (c) { return c.ok; }).length;
-    var h = gameOpen(st.q);
+    var h = gameOpen(st.q, KIND[st.kind] + 'の質問　' + (S.i + 1) + '/' + steps().length, st.kind, S.done ? '' : need + '枚選ぶ');
     if (!S.done) {
       h += '<div class="actions"><button class="btn px" type="button" data-act="decide" id="decide"' + (S.sel.length === need ? '' : ' disabled') + '>これで決定</button>' +
-        '<span class="count" id="count">' + need + '枚選ぶ（いま ' + S.sel.length + '枚）</span>' +
+        '<span class="count' + (S.sel.length === need ? ' ok' : '') + '" id="count">' + cntText(need) + '</span>' +
         '<button class="link" type="button" data-act="hint">ヒント</button></div>';
       if (S.showHint) h += '<p class="hintline">ヒント：' + esc(st.hint) + '</p>';
     }
@@ -231,7 +232,7 @@
 
   function renderWrap() {
     var x = S.app.incident;
-    var h = gameOpen(x.wrapQ);
+    var h = gameOpen(x.wrapQ, 'トラブル　1/2', 'inc', '');
     if (!S.wrapDone) {
       h += '<p class="tip">「決まったカード」を押して選ぶ。</p><div class="actions"><button class="btn px red" type="button" data-act="wrapdecide" id="decide"' + (S.wrapSel.length ? '' : ' disabled') + '>巻き戻しカードで囲む</button>' +
         '<span class="count" id="count">いま ' + S.wrapSel.length + '枚</span>' +
@@ -245,7 +246,7 @@
 
   function renderFail() {
     var x = S.app.incident;
-    var h = gameOpen(x.failQ);
+    var h = gameOpen(x.failQ, 'トラブル　2/2', 'inc', '');
     if (!S.failDone) h += '<div class="actions"><button class="btn px" type="button" data-act="faildecide" id="decide"' + (S.failSel === null ? ' disabled' : '') + '>これに決める</button></div>';
     if (S.fb) h += S.fb;
     if (S.failDone) h += '<div class="actions"><button class="btn px" type="button" data-act="tomemo">AIに渡すメモを書く</button></div>';
@@ -380,13 +381,17 @@
   }
 
   /* ---------- 操作 ---------- */
+  function cntText(need) {
+    var d = need - S.sel.length;
+    return d > 0 ? 'あと ' + d + '枚 選ぶ' : d === 0 ? 'OK！「これで決定」を押そう' : S.sel.length - need + '枚 多すぎます';
+  }
   function syncControls() {
     var btn = document.getElementById('decide'), cnt = document.getElementById('count');
     if (!btn) return;
     if (S.view === 'step') {
       var need = steps()[S.i].cards.filter(function (c) { return c.ok; }).length;
       btn.disabled = S.sel.length !== need;
-      if (cnt) cnt.textContent = need + '枚選ぶ（いま ' + S.sel.length + '枚）';
+      if (cnt) { cnt.textContent = cntText(need); cnt.className = 'count' + (S.sel.length === need ? ' ok' : ''); }
     } else if (S.view === 'wrap') {
       btn.disabled = !S.wrapSel.length;
       if (cnt) cnt.textContent = 'いま ' + S.wrapSel.length + '枚';
