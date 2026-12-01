@@ -406,5 +406,16 @@
     S = null; go(true);
   });
 
+  // 画面の大きさに合わせて、ゲーム画面（1280×768）を拡大縮小する
+  var DW = 1280, DH = 768, frame = document.getElementById('frame');
+  function fit() {
+    var vw = window.innerWidth, vh = window.innerHeight;
+    if (vw <= 1000 || vh < 560) { document.body.classList.remove('framed'); frame.style.cssText = ''; return; }
+    var sc = Math.min(vw / DW, vh / DH);
+    document.body.classList.add('framed');
+    frame.style.cssText = 'width:' + DW + 'px;height:' + DH + 'px;transform:scale(' + sc + ');transform-origin:0 0;position:absolute;left:' + ((vw - DW * sc) / 2) + 'px;top:' + ((vh - DH * sc) / 2) + 'px';
+  }
+  window.addEventListener('resize', fit);
+  fit();
   render(false);
 })();

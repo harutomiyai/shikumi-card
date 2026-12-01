@@ -408,3 +408,19 @@ h1 { font-size: 40px; margin-bottom: 10px; }
 .memo-view .lab2 { margin: 8px 0 4px; }
 .memo-view .stat { margin: 6px 0 0; }
 .memo-view .actions .btn { min-height: 46px; padding: 0 20px; font-size: 16px; }
+
+
+/* ---- ゲーム画面の枠（画面に合わせて拡大縮小）と、角の仕上げ ---- */
+body.framed { overflow: hidden; height: 100vh; }
+.framed #frame { overflow: hidden; }
+.framed .top, .framed main { max-width: none; padding-left: 40px; padding-right: 40px; }
+.framed .top { padding-top: 14px; }
+.framed main { padding-top: 6px; padding-bottom: 10px; }
+.framed .game { height: calc(768px - 78px); }
+.framed #storeSlot .store { height: 100%; }
+.framed .stage .left { align-items: center; }
+.hand .card { flex-basis: 216px; width: 216px; }
+.hand.wide .card { flex-basis: 280px; width: 280px; }
+.card .band { border-radius: 12px 12px 0 0; }
+.card.incident .band { border-radius: 12px 12px 0 0; }
+.card { background-clip: padding-box; }
