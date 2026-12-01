@@ -124,22 +124,32 @@
   }
 
   /* ---------- 画面 ---------- */
+  var homeScene = null, demoTimer = 0;
   function renderHome() {
-    var h = '<div class="view home"><div class="hero"><div>' +
-      '<h1>AIに頼む前に、<br>しくみをカードで決める</h1>' +
+    var kinds = [['screen', '画面', '見る・押すもの'], ['data', 'データ', '保存しておく情報'], ['proc', '処理', '裏で動く計算'], ['inc', '事件', 'うまくいかない場面']];
+    var icon = { ticket: window.Icons.svg('購入画面', 'screen'), cart: window.Icons.svg('残り枚数', 'data'), booking: window.Icons.svg('人数 × 値段', 'proc') };
+    var h = '<div class="view home"><div class="hero"><div class="hl-col">' +
+      '<span class="eyebrow">AI時代の設計ゲーム ・ 1題材15分</span>' +
+      '<h1><span class="mk">AI</span>に頼む前に、<br><span class="hot">しくみ</span>をカードで決める</h1>' +
       '<p class="lede">アプリの設計を、カードを並べて体験する。コードは読めなくていい。</p>' +
-      '<ol class="rules px"><li><b>1</b>質問に答えて、カードを並べる</li><li><b>2</b>事件が起きたら、巻き戻しカードで直す</li><li><b>3</b>最後に、設計メモを書く</li></ol></div>' +
-      '<div class="fan" aria-hidden="true">' +
-      '<div class="card px k-screen"><span class="band"><em>画面カード</em></span><span class="art" style="background:' + window.Icons.bg('screen') + '">' + window.Icons.svg('購入画面', 'screen') + '</span><b>購入画面</b><span class="note">見る・押すもの</span></div>' +
-      '<div class="card px k-data"><span class="band"><em>データカード</em></span><span class="art" style="background:' + window.Icons.bg('data') + '">' + window.Icons.svg('残り枚数', 'data') + '</span><b>残り枚数</b><span class="note">保存しておく情報</span></div>' +
-      '<div class="card px k-proc"><span class="band"><em>処理カード</em></span><span class="art" style="background:' + window.Icons.bg('proc') + '">' + window.Icons.svg('人数 × 値段', 'proc') + '</span><b>人数 × 値段</b><span class="note">裏で動く計算や確認</span></div>' +
-      '<div class="card px incident"><span class="band"><em>事件カード</em></span><span class="art" style="background:' + window.Icons.bg('inc') + '">' + window.Icons.svg('bolt', 'inc') + '</span><b>同時に購入</b><span class="note">うまくいかない場面</span></div></div></div>' +
-      '<h2 class="sect">題材を選ぶ</h2><div class="apps">';
+      '<ol class="steps3"><li><b>1</b><span>質問に答えて<br>カードを並べる</span></li><li><b>2</b><span>事件が起きたら<br>巻き戻しで直す</span></li><li><b>3</b><span>最後に<br>設計メモを書く</span></li></ol></div>' +
+      '<div class="homestage"><div id="homeSlot"></div><div class="kinds" aria-hidden="true">';
+    kinds.forEach(function (k) { h += '<span class="kd k-' + k[0] + '"><i></i><b>' + k[1] + '</b></span>'; });
+    h += '</div></div></div><h2 class="sect">題材を選んで、はじめる</h2><div class="apps">';
     APPS.forEach(function (a) {
-      h += '<button class="app px" type="button" data-act="start" data-id="' + a.id + '"><b>' + esc(a.name) + '</b><span>' + esc(a.short) + '</span><em>▶ 遊ぶ</em></button>';
+      h += '<button class="app a-' + a.id + '" type="button" data-act="start" data-id="' + a.id + '"><span class="aico">' + icon[a.id] + '</span>' +
+        '<span class="atx"><b>' + esc(a.name) + '</b><span>' + esc(a.short) + '</span></span><em>あそぶ</em></button>';
     });
-    h += '</div><p class="foot">4人のチームなら、画面を囲んで相談しながら。1題材15分ほど。順番・点数・枚数は画面が数えます。</p></div>';
+    h += '</div><p class="foot">4人のチームなら、画面を囲んで相談しながら。順番・点数・枚数は画面が数えます。</p></div>';
     return h;
+  }
+  function homeDemo() {
+    clearTimeout(demoTimer);
+    var slot = document.getElementById('homeSlot');
+    if (S || !slot || !homeScene) return;
+    homeScene.play('good').then(function () {
+      demoTimer = setTimeout(homeDemo, 2800);
+    }, function () { demoTimer = setTimeout(homeDemo, 2800); });
   }
 
   function gameOpen(q) {
@@ -248,6 +258,13 @@
     if (slot && S) slot.appendChild(S.scene.el);
     var cs = document.getElementById('capSlot');
     if (cs && S) cs.appendChild(S.scene.capEl);
+    var hs = document.getElementById('homeSlot');
+    if (hs && !S) {
+      if (!homeScene) { homeScene = new window.Scene(APPS[0]); }
+      homeScene.cancel(); homeScene.prepare('step', 0);
+      hs.appendChild(homeScene.el);
+      clearTimeout(demoTimer); demoTimer = setTimeout(homeDemo, 1200);
+    } else { clearTimeout(demoTimer); if (homeScene) homeScene.cancel(); }
     drawPhase();
     if (S && S.afterRender) { var f = S.afterRender; S.afterRender = null; f(); }
   }
