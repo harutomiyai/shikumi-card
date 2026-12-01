@@ -135,9 +135,9 @@
   function drawPhase() {
     if (!S) { phase.innerHTML = ''; resetBtn.hidden = true; return; }
     resetBtn.hidden = false;
-    var n = steps().length, total = n + 3;
-    var turn = S.view === 'step' ? S.i + (S.done ? 1 : 0) : S.view === 'wrap' ? n + (S.wrapDone ? 2 : 1) : S.view === 'fail' ? n + 2 : total;
-    var label = S.view === 'step' ? '質問 ' + (S.i + 1) + ' / ' + n : S.view === 'wrap' || S.view === 'fail' ? 'トラブル' : 'できあがり';
+    var n = steps().length, total = n + 4;
+    var turn = S.view === 'step' ? S.i + (S.done ? 1 : 0) : S.view === 'alert' ? n + 1 : S.view === 'wrap' ? n + (S.wrapDone ? 3 : 2) : S.view === 'fail' ? n + 3 : total;
+    var label = S.view === 'step' ? '質問 ' + (S.i + 1) + ' / ' + n : S.view === 'alert' || S.view === 'wrap' || S.view === 'fail' ? 'トラブル' : 'できあがり';
     phase.innerHTML = '<span class="prog"><b>' + label + '</b><span class="bar"><i style="width:' + Math.round(turn / total * 100) + '%"></i></span></span>';
   }
 
@@ -154,7 +154,7 @@
   function tableHtml() {
     var wrapping = S.view === 'wrap' && !S.wrapDone;
     var showTx = S.wrapDone || S.view === 'fail' || S.view === 'memo';
-    var h = '<section class="table px" aria-label="場"><p class="tlab">あなたの設計図　<b>' + steps().filter(function (_, i) { return S.lane.some(function (c) { return c.s === i; }); }).length + '/' + steps().length + '</b></p><div class="slots">';
+    var h = '<section class="table px' + (wrapping ? ' pick' : '') + '" aria-label="場"><p class="tlab">' + (wrapping ? '▼ ここから選ぶ' : 'あなたの設計図') + '　<b>' + steps().filter(function (_, i) { return S.lane.some(function (c) { return c.s === i; }); }).length + '/' + steps().length + '</b></p><div class="slots">';
     steps().forEach(function (st, i) {
       var chips = '';
       S.lane.forEach(function (c, k) {
@@ -239,13 +239,28 @@
     return h + '</div></div>';
   }
 
-  function renderWrap() {
+  function todo(title, lines, note) {
+    return '<div class="todo"><p class="todo-t">' + title + '</p><ol>' + lines.map(function (l) { return '<li>' + l + '</li>'; }).join('') + '</ol>' + (note ? '<p class="todo-n">' + note + '</p>' : '') + '</div>';
+  }
+  function wrapNeed() { return S.lane.filter(function (c) { return c.tx; }).length; }
+  function wrapBtnText(need) { var d = need - S.wrapSel.length; return d > 0 ? 'あと ' + d + '枚 選ぶ' : d === 0 ? 'この' + need + '枚をセットにする' : (S.wrapSel.length - need) + '枚 多すぎます'; }
+  function failBtnText() { return S.failSel === null ? '対応を1つ選ぶ' : 'これで決定'; }
+
+  function renderAlert() {
     var x = S.app.incident;
-    var h = gameOpen(x.wrapQ, 'トラブル　1/2', 'inc', '');
+    var h = gameOpen('トラブル発生！ 何が起きた？', 'トラブル　1/3', 'inc', '');
+    h += '<div class="todo alertbox"><p class="todo-t">いま起きていること</p><p class="todo-b">' + esc(x.n) + '</p><p class="todo-b">このままだと：' + esc(x.alert) + '</p></div>';
+    h += '<div class="actions"><button class="btn px red" type="button" data-act="towrap">どうすれば防げる？</button></div>';
+    return h + '</aside></div><div class="hand">' + incidentCard() + '</div></div>';
+  }
+
+  function renderWrap() {
+    var x = S.app.incident, need = wrapNeed();
+    var h = gameOpen(x.wrapQ, 'トラブル　2/3', 'inc', '');
     if (!S.wrapDone) {
-      h += '<p class="tip">「決まったカード」を押して選ぶ。</p><div class="actions"><button class="btn px red" type="button" data-act="wrapdecide" id="decide"' + (S.wrapSel.length ? '' : ' disabled') + '>巻き戻しカードで囲む</button>' +
-        '<span class="count" id="count">いま ' + S.wrapSel.length + '枚</span>' +
-        '<button class="link" type="button" data-act="hint">ヒント</button></div>';
+      h += todo('やること', ['左の設計図から、<b>' + need + '枚</b>を選ぶ', '「セットにする」を押す'], 'セット ＝ どちらかが失敗したら、もう一方も取り消す（巻き戻し）');
+      h += '<div class="actions"><button class="btn px red" type="button" data-act="wrapdecide" id="decide"' + (S.wrapSel.length === need ? '' : ' disabled') + '>' + wrapBtnText(need) + '</button>' +
+        '<button class="link hintbtn" type="button" data-act="hint">ヒントを見る</button></div>';
       if (S.showHint) h += '<p class="hintline">ヒント：' + esc(x.wrapHint) + '</p>';
     }
     if (S.fb) h += S.fb;
@@ -255,15 +270,18 @@
 
   function renderFail() {
     var x = S.app.incident;
-    var h = gameOpen(x.failQ, 'トラブル　2/2', 'inc', '');
-    if (!S.failDone) h += '<div class="actions"><button class="btn px" type="button" data-act="faildecide" id="decide"' + (S.failSel === null ? ' disabled' : '') + '>これに決める</button></div>';
+    var h = gameOpen(x.failQ, 'トラブル　3/3', 'inc', '');
+    if (!S.failDone) {
+      h += todo('やること', ['下の3つから、正しい対応を<b>1つ</b>選ぶ', '「これで決定」を押す'], '');
+      h += '<div class="actions"><button class="btn px" type="button" data-act="faildecide" id="decide"' + (S.failSel === null ? ' disabled' : '') + '>' + failBtnText() + '</button></div>';
+    }
     if (S.fb) h += S.fb;
     if (S.failDone) h += '<div class="actions"><button class="btn px" type="button" data-act="tomemo">AIに渡すメモを書く</button></div>';
     h += '</aside></div><div class="hand wide">';
     S.failOrder.forEach(function (o, idx) {
       var on = S.failSel === idx, right = S.failDone && o.ok, dim = S.failDone && !o.ok;
       h += '<button class="card px k-neutral' + (right ? ' right' : '') + (dim ? ' dim' : '') + '" type="button" data-act="failopt" data-idx="' + idx + '" aria-pressed="' + on + '"' + (S.failDone ? ' disabled' : '') + '>' +
-        '<span class="band"><em>うごき</em><i class="num" aria-hidden="true">' + (idx + 1) + '</i></span><span class="art" style="background:' + window.Icons.bg('neutral') + '">' + window.Icons.svg(o.l, 'neutral') + '</span><b>' + esc(o.l) + '</b></button>';
+        '<span class="band"><em>対応カード</em><i class="num" aria-hidden="true">' + (idx + 1) + '</i></span><span class="art" style="background:' + window.Icons.bg('neutral') + '">' + window.Icons.svg(o.l, 'neutral') + '</span><b>' + esc(o.l) + '</b></button>';
     });
     return h + '</div></div>';
   }
@@ -311,6 +329,7 @@
     var h;
     if (!S) h = renderHome();
     else if (S.view === 'step') h = renderStep();
+    else if (S.view === 'alert') h = renderAlert();
     else if (S.view === 'wrap') h = renderWrap();
     else if (S.view === 'fail') h = renderFail();
     else h = renderMemo();
@@ -330,7 +349,7 @@
       clearTimeout(demoTimer); demoTimer = setTimeout(homeDemo, 1200);
     } else { clearTimeout(demoTimer); if (homeScene) homeScene.cancel(); }
     drawPhase();
-    if (window.Sfx) window.Sfx.bgm(S && (S.view === 'wrap' || S.view === 'fail') ? 'tense' : 'calm');
+    if (window.Sfx) window.Sfx.bgm(S && (S.view === 'alert' || S.view === 'wrap' || S.view === 'fail') ? 'tense' : 'calm');
     if (S && S.afterRender) { var f = S.afterRender; S.afterRender = null; f(); }
   }
 
@@ -407,9 +426,9 @@
       btn.disabled = S.sel.length !== need;
       btn.textContent = btnText(need);
     } else if (S.view === 'wrap') {
-      btn.disabled = !S.wrapSel.length;
+      var wn = wrapNeed(); btn.disabled = S.wrapSel.length !== wn; btn.textContent = wrapBtnText(wn);
       if (cnt) cnt.textContent = 'いま ' + S.wrapSel.length + '枚';
-    } else if (S.view === 'fail') btn.disabled = S.failSel === null;
+    } else if (S.view === 'fail') { btn.disabled = S.failSel === null; btn.textContent = failBtnText(); }
   }
   function toggle(arr, v) { var k = arr.indexOf(v); if (k >= 0) arr.splice(k, 1); else arr.push(v); }
 
@@ -428,7 +447,7 @@
 
   root.addEventListener('click', function (e) {
     var tt = e.target.closest && e.target.closest('[data-act]');
-    if (tt && window.Sfx) { var aa = tt.getAttribute('data-act'); if (aa === 'opt') window.Sfx.play(tt.getAttribute('aria-pressed') === 'true' ? 'deselect' : 'select'); else if (aa === 'failopt') window.Sfx.play('select'); else if (aa === 'start') window.Sfx.play('start'); else if (aa === 'lanepick') window.Sfx.play('select'); else if (aa === 'tomemo') window.Sfx.play('fanfare'); else if (aa === 'tofail') window.Sfx.play('alarm'); else if (aa !== 'decide' && aa !== 'wrapdecide' && aa !== 'faildecide') window.Sfx.play('tap'); }
+    if (tt && window.Sfx) { var aa = tt.getAttribute('data-act'); if (aa === 'opt') window.Sfx.play(tt.getAttribute('aria-pressed') === 'true' ? 'deselect' : 'select'); else if (aa === 'failopt') window.Sfx.play('select'); else if (aa === 'start') window.Sfx.play('start'); else if (aa === 'lanepick') window.Sfx.play('select'); else if (aa === 'tomemo') window.Sfx.play('fanfare'); else if (aa === 'next' && S && S.i === steps().length - 1) window.Sfx.play('alarm'); else if (aa === 'tofail') window.Sfx.play('tap'); else if (aa !== 'decide' && aa !== 'wrapdecide' && aa !== 'faildecide') window.Sfx.play('tap'); }
     var t = e.target.closest('[data-act]');
     if (!t) return;
     var act = t.getAttribute('data-act'), idx = parseInt(t.getAttribute('data-idx'), 10);
@@ -456,12 +475,14 @@
       case 'faildecide': decideFail(); break;
       case 'next':
         S.fb = null; S.sel = []; S.bad = []; S.done = false; S.tries = 0; S.showHint = false;
-        if (S.i < steps().length - 1) { S.i++; S.scene.prepare('step', S.i); } else { S.view = 'wrap'; S.afterRender = function () { S.scene.play('bad'); }; }
+        if (S.i < steps().length - 1) { S.i++; S.scene.prepare('step', S.i); } else { S.view = 'alert'; S.afterRender = function () { S.scene.play('bad'); }; }
         go(true); break;
+      case 'towrap': S.view = 'wrap'; go(true); break;
       case 'tofail': S.fb = null; S.showHint = false; S.view = 'fail'; go(true); break;
       case 'tomemo': S.fb = null; S.view = 'memo'; go(true); break;
       case 'replay':
         if (S.view === 'step') S.scene.play('step', S.i);
+        else if (S.view === 'alert') S.scene.play('bad');
         else if (S.view === 'wrap') S.scene.play(S.wrapDone ? 'good' : 'bad');
         else if (S.view === 'fail') S.scene.play('good');
         break;

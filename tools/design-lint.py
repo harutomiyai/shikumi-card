@@ -119,7 +119,8 @@ def main():
             pg.click('#decide')
             if i == 2: check('05_正解')
             pg.click('[data-act=next]')
-        check('06_トラブル')
+        check('06_トラブル発生')
+        pg.click('[data-act=towrap]'); check('06b_セットにする')
         tx = [c['t'] for s in app['steps'] for c in s['cards'] if c.get('tx')]
         for t in tx: pg.click(f'button.chip:has-text("{t}")')
         pg.click('#decide'); check('07_囲んだ')
