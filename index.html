@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>しくみカード</title>
 <meta name="description" content="AIに頼む前に、アプリの設計をカードで決める。ルールは3つだけ。">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='6' y='4' width='20' height='24' rx='4' fill='%231d1d1f'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='6' y='3' width='20' height='26' rx='4' fill='%231b1a17'/%3E%3Crect x='6' y='3' width='20' height='8' rx='4' fill='%23d2690a'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="top">
-  <button class="brand" id="brand" type="button">しくみカード</button>
-  <div class="progress" id="progress" aria-hidden="true"></div>
+  <button class="logo" id="logo" type="button"><i></i>しくみカード</button>
+  <div class="right"><span id="phase"></span><button class="link" id="brand" type="button" hidden>最初から</button></div>
 </header>
 <main id="app"></main>
 <script src="data.js"></script>
