@@ -118,8 +118,8 @@
   }
   document.getElementById('how').addEventListener('click', tutStart);
   var sndBtn = document.getElementById('snd');
-  function drawSnd() { sndBtn.textContent = window.Sfx.isOn() ? '音：あり' : '音：なし'; sndBtn.setAttribute('aria-pressed', window.Sfx.isOn()); }
-  sndBtn.addEventListener('click', function () { window.Sfx.set(!window.Sfx.isOn()); drawSnd(); });
+  function drawSnd() { var m = window.Sfx.mode(); sndBtn.textContent = m === 'all' ? '音：BGMと効果音' : m === 'sfx' ? '音：効果音だけ' : '音：なし'; sndBtn.setAttribute('aria-pressed', m !== 'off'); }
+  sndBtn.addEventListener('click', function () { window.Sfx.cycle(); drawSnd(); });
   drawSnd();
   var tutSeen = false; try { tutSeen = !!localStorage.getItem('shikumi-tut'); } catch (e) {}
 
@@ -330,6 +330,7 @@
       clearTimeout(demoTimer); demoTimer = setTimeout(homeDemo, 1200);
     } else { clearTimeout(demoTimer); if (homeScene) homeScene.cancel(); }
     drawPhase();
+    if (window.Sfx) window.Sfx.bgm(S && (S.view === 'wrap' || S.view === 'fail') ? 'tense' : 'calm');
     if (S && S.afterRender) { var f = S.afterRender; S.afterRender = null; f(); }
   }
 
